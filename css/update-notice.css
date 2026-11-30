@@ -1,0 +1,73 @@
+/* =====================================================================
+   TartiliKu - Tampilan Notifikasi Pembaruan
+   Berkas : css/update-notice.css  (dimuat setelah css/styles.css)
+   Tugas  : Kartu "Pembaruan Tersedia". Warna memakai variabel tema,
+            jadi otomatis serasi di semua tema aplikasi.
+   ===================================================================== */
+.un-overlay {
+    position: fixed; inset: 0; z-index: 9500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.un-overlay.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.un-card {
+    width: 100%; max-width: 360px; max-height: 88vh; max-height: 88dvh; overflow-y: auto;
+    padding: 24px 20px 18px;
+    text-align: center;
+    color: var(--text-main);
+    background: var(--bg-panel-solid, var(--bg-main));
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    box-shadow: var(--shadow), 0 0 40px rgba(var(--accent-rgb), 0.2);
+    transform: translateY(18px) scale(.97);
+    transition: transform .35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.un-overlay.open .un-card { transform: none; }
+.un-card * { box-sizing: border-box; }
+.un-ico {
+    width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff;
+    background: var(--accent-gradient);
+    box-shadow: 0 10px 24px -8px rgba(var(--accent-rgb), 0.75);
+}
+.un-ico svg { width: 28px; height: 28px; }
+.un-card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+.un-meta { font-size: 12px; font-weight: 700; color: var(--accent-solid); }
+.un-sub { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.un-lab {
+    margin: 16px 0 6px; text-align: left; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-muted);
+}
+.un-list { list-style: none; margin: 0; padding: 0; text-align: left; }
+.un-list li {
+    position: relative; padding: 6px 0 6px 20px; font-size: 13px; line-height: 1.45; color: var(--text-main);
+}
+.un-list li::before {
+    content: ""; position: absolute; left: 3px; top: 12px; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-gradient);
+}
+.un-plain { margin: 14px 0 2px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.un-actions { display: flex; gap: 10px; margin-top: 18px; }
+.un-btn {
+    flex: 1; height: 44px; border-radius: 13px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease, opacity .2s ease;
+}
+.un-btn:active { transform: scale(.97); }
+.un-btn:disabled { opacity: .7; cursor: default; }
+.un-btn.main { flex: 1.6; border: none; color: #fff; background: var(--accent-gradient); box-shadow: 0 8px 18px -8px rgba(var(--accent-rgb), 0.8); }
+.un-btn.ghost { color: var(--text-main); background: var(--input-bg); border: 1px solid var(--border-color); }
+.un-spin {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.4); border-top-color: #fff;
+    animation: unSpin .8s linear infinite;
+}
+@keyframes unSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .un-overlay, .un-card { transition: none; }
+    .un-spin { animation: none; }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "2026.11.30.2",
+  "date": "30 November 2026",
+  "title": "Murottal: Mulai dari Juz, Halaman & Ayat",
+  "notes": [
+    "Murottal bisa dimulai dari awal surat, awal juz, awal halaman, atau ayat tertentu",
+    "Memakai audio per ayat dari 27 syaikh pilihan (ada label \"Per ayat\" di daftar syaikh)",
+    "Bilah geser menunjukkan posisi ayat, bisa lompat ke ayat lain",
+    "Server cadangan otomatis juga berlaku untuk audio per ayat"
+  ]
+}

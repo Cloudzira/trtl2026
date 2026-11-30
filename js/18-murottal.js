@@ -7,6 +7,8 @@
             - Daftar syaikh: pilihan utama + daftar lengkap dari mp3quran.net
             - Server UTAMA + CADANGAN otomatis (lihat bagian SUMBER AUDIO)
             - Pencarian: surat (nama/nomor), juz, halaman
+            - Mulai dari: awal surat, awal juz, awal halaman, atau ayat tertentu
+              (memakai audio per ayat dari syaikh yang mendukung)
             - Pemutar: putar/jeda, sebelumnya/berikutnya, geser, kecepatan,
               ulang, timer tidur, kontrol layar kunci (Media Session)
    Cara menambah syaikh sendiri: lihat daftar CURATED di bawah.
@@ -148,9 +150,18 @@
     }
     function juzEndPage(j) { return j >= 30 ? 604 : JUZ_START[j] - 1; }
 
+    // Ayat pertama tiap juz [surat, ayat] (tepat di awal halaman juz)
+    var JUZ_AYAH = [[1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41],
+        [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56],
+        [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1]];
+
     var SURAHS = SURAH_RAW.map(function (r, i) {
         return { n: i + 1, lat: r[0], ar: r[1], ay: r[2], pg: r[3], alias: r[4] || '', juz: juzOfPage(r[3]) };
     });
+    // Nomor ayat global (1..6236) untuk sumber audio yang memakai nomor urut seluruh Al-Qur'an
+    var CUM = [0];
+    SURAHS.forEach(function (s) { CUM.push(CUM[CUM.length - 1] + s.ay); });
+    function globalAyah(s, a) { return CUM[s - 1] + a; }
     SURAHS.forEach(function (s, i) {
         var next = SURAHS[i + 1];
         s.endPg = next ? Math.max(s.pg, next.pg - 1) : 604;   // halaman akhir (perkiraan)
@@ -207,46 +218,79 @@
     var QA = function (d) { return { t: 'qa', d: d }; };
     var QC = function (i) { return { t: 'qc', i: i }; };
 
+    // a = audio PER AYAT (untuk mulai dari ayat / halaman / juz tertentu):
+    //     ea = nama folder di everyayah.com, ed = kode edisi di cdn.islamic.network
+    var AY = function (ea, ed) { return { ea: ea, ed: ed || '' }; };
+
     // ===== PILIHAN UTAMA (selalu tersedia, bahkan kalau daftar online gagal dimuat) =====
     // m = pola nama (bahasa Inggris) untuk mencocokkan dengan daftar mp3quran.net,
     //     sehingga server resmi dari mp3quran.net ikut menjadi cadangan.
     var CURATED = [
         { id: 'alafasy', n: 'Mishary Rashid Alafasy', ar: 'مشاري راشد العفاسي', m: /afasy|afassy/i,
-          s: [IS('ar.alafasy'), MQ('https://server8.mp3quran.net/afs/'), QA('mishaari_raashid_al_3afaasee'), QC(7)] },
+          s: [IS('ar.alafasy'), MQ('https://server8.mp3quran.net/afs/'), QA('mishaari_raashid_al_3afaasee'), QC(7)],
+          a: AY('Alafasy_128kbps', 'ar.alafasy') },
         { id: 'sudais', n: 'Abdurrahman As-Sudais', ar: 'عبدالرحمن السديس', m: /sudais|sudays|sdais/i,
-          s: [IS('ar.abdurrahmaansudais'), MQ('https://server11.mp3quran.net/sds/'), QA('abdurrahmaan_as-sudays'), QC(3)] },
+          s: [IS('ar.abdurrahmaansudais'), MQ('https://server11.mp3quran.net/sds/'), QA('abdurrahmaan_as-sudays'), QC(3)],
+          a: AY('Abdurrahmaan_As-Sudais_192kbps', 'ar.abdurrahmaansudais') },
         { id: 'shuraim', n: 'Sa\'ud Asy-Syuraim', ar: 'سعود الشريم', m: /shuraim|shuraym|shraym/i,
-          s: [IS('ar.saoodshuraym'), MQ('https://server7.mp3quran.net/shur/'), QA('sa3ood_al-shuraym'), QC(10)] },
+          s: [IS('ar.saoodshuraym'), MQ('https://server7.mp3quran.net/shur/'), QA('sa3ood_al-shuraym'), QC(10)],
+          a: AY('Saood_ash-Shuraym_128kbps', 'ar.saoodshuraym') },
         { id: 'maher', n: 'Maher Al-Mu\'aiqly', ar: 'ماهر المعيقلي', m: /maher|mu?aiq?ly|muaiqly/i,
-          s: [IS('ar.mahermuaiqly'), MQ('https://server12.mp3quran.net/maher/'), QA('maher_almuaiqly/year1440')] },
+          s: [IS('ar.mahermuaiqly'), MQ('https://server12.mp3quran.net/maher/'), QA('maher_almuaiqly/year1440')],
+          a: AY('MaherAlMuaiqly128kbps', 'ar.mahermuaiqly') },
         { id: 'husary', n: 'Mahmud Khalil Al-Husari', ar: 'محمود خليل الحصري', m: /husar|hosar|hussary/i,
-          s: [IS('ar.husary'), MQ('https://server13.mp3quran.net/husr/'), QC(6)] },
+          s: [IS('ar.husary'), MQ('https://server13.mp3quran.net/husr/'), QC(6)],
+          a: AY('Husary_128kbps', 'ar.husary') },
         { id: 'minshawi', n: 'Muhammad Siddiq Al-Minshawi', ar: 'محمد صديق المنشاوي', m: /minsh?awi|minshawy/i,
-          s: [IS('ar.minshawi'), MQ('https://server10.mp3quran.net/minsh/'), QC(9)] },
+          s: [IS('ar.minshawi'), MQ('https://server10.mp3quran.net/minsh/'), QC(9)],
+          a: AY('Minshawy_Murattal_128kbps', 'ar.minshawi') },
         { id: 'minshawi-mj', n: 'Al-Minshawi (Mujawwad)', ar: 'المنشاوي - مجوّد', m: null,
-          s: [QC(8), IS('ar.minshawimujawwad')] },
+          s: [QC(8), IS('ar.minshawimujawwad')],
+          a: AY('Minshawy_Mujawwad_192kbps', 'ar.minshawimujawwad') },
         { id: 'basit', n: 'Abdul Basit Abdus Samad (Murattal)', ar: 'عبدالباسط عبدالصمد', m: /basit|basset/i,
-          s: [IS('ar.abdulbasitmurattal'), MQ('https://server7.mp3quran.net/basit/'), QC(2)] },
+          s: [IS('ar.abdulbasitmurattal'), MQ('https://server7.mp3quran.net/basit/'), QC(2)],
+          a: AY('Abdul_Basit_Murattal_192kbps', 'ar.abdulbasitmurattal') },
         { id: 'basit-mj', n: 'Abdul Basit Abdus Samad (Mujawwad)', ar: 'عبدالباسط - مجوّد', m: null,
-          s: [QC(1)] },
+          s: [QC(1)],
+          a: AY('Abdul_Basit_Mujawwad_128kbps') },
         { id: 'shatri', n: 'Abu Bakr Asy-Syatiri', ar: 'أبو بكر الشاطري', m: /shatri|shaatree|shatry/i,
-          s: [IS('ar.shaatree'), MQ('https://server11.mp3quran.net/shatri/'), QC(4)] },
+          s: [IS('ar.shaatree'), MQ('https://server11.mp3quran.net/shatri/'), QC(4)],
+          a: AY('Abu_Bakr_Ash-Shaatree_128kbps', 'ar.shaatree') },
         { id: 'rifai', n: 'Hani Ar-Rifa\'i', ar: 'هاني الرفاعي', m: /rifai|rifa'i|refai/i,
-          s: [IS('ar.hanirifai'), MQ('https://server8.mp3quran.net/hani/'), QC(5)] },
+          s: [IS('ar.hanirifai'), MQ('https://server8.mp3quran.net/hani/'), QC(5)],
+          a: AY('Hani_Rifai_192kbps', 'ar.hanirifai') },
         { id: 'hudhaify', n: 'Ali Al-Hudzaifi', ar: 'علي الحذيفي', m: /hudhaif|hodhaif|huthaif|hudaify/i,
-          s: [IS('ar.hudhaify'), MQ('https://server9.mp3quran.net/hthfi/')] },
+          s: [IS('ar.hudhaify'), MQ('https://server9.mp3quran.net/hthfi/')],
+          a: AY('Hudhaify_128kbps', 'ar.hudhaify') },
         { id: 'ajmi', n: 'Ahmad bin Ali Al-Ajmi', ar: 'أحمد بن علي العجمي', m: /ajm[iy]|ajamy/i,
-          s: [IS('ar.ahmedajamy'), MQ('https://server10.mp3quran.net/ajm/')] },
+          s: [IS('ar.ahmedajamy'), MQ('https://server10.mp3quran.net/ajm/')],
+          a: AY('Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaab.net', 'ar.ahmedajamy') },
         { id: 'ayyub', n: 'Muhammad Ayyub', ar: 'محمد أيوب', m: /ayyub|ayoub|ayyoub/i,
-          s: [IS('ar.muhammadayyoub'), MQ('https://server8.mp3quran.net/ayyub/')] },
+          s: [IS('ar.muhammadayyoub'), MQ('https://server8.mp3quran.net/ayyub/')],
+          a: AY('Muhammad_Ayyoub_128kbps', 'ar.muhammadayyoub') },
         { id: 'jibril', n: 'Muhammad Jibril', ar: 'محمد جبريل', m: /jibr[ie]l|jibreel/i,
-          s: [IS('ar.muhammadjibreel'), MQ('https://server8.mp3quran.net/jibril/')] },
+          s: [IS('ar.muhammadjibreel'), MQ('https://server8.mp3quran.net/jibril/')],
+          a: AY('Muhammad_Jibreel_128kbps', 'ar.muhammadjibreel') },
         { id: 'basfar', n: 'Abdullah Basfar', ar: 'عبدالله بصفر', m: /basfar|basfr/i,
-          s: [IS('ar.abdullahbasfar')] },
+          s: [IS('ar.abdullahbasfar')],
+          a: AY('Abdullah_Basfar_192kbps', 'ar.abdullahbasfar') },
         { id: 'akhdar', n: 'Ibrahim Al-Akhdar', ar: 'إبراهيم الأخضر', m: /akh?dar|akdar/i,
-          s: [IS('ar.ibrahimakhbar'), MQ('https://server6.mp3quran.net/akdr/')] },
+          s: [IS('ar.ibrahimakhbar'), MQ('https://server6.mp3quran.net/akdr/')],
+          a: AY('Ibrahim_Akhdar_32kbps', 'ar.ibrahimakhbar') },
         { id: 'ayman', n: 'Ayman Suwaid', ar: 'أيمن سويد', m: /ayman|aiman/i,
-          s: [IS('ar.aymanswoaid')] }
+          s: [IS('ar.aymanswoaid')],
+          a: AY('Ayman_Sowaid_64kbps', 'ar.aymanswoaid') },
+        // Syaikh di bawah ini hanya punya audio per ayat di sumber bawaan; untuk surat utuh,
+        // aplikasi menyambung ayat demi ayat (dan memakai server mp3quran.net kalau daftar online termuat)
+        { id: 'ghamdi', n: 'Sa\'d Al-Ghamdi', ar: 'سعد الغامدي', m: /ghamd|ghamid|gamdi/i, s: [], a: AY('Ghamadi_40kbps') },
+        { id: 'dosari', n: 'Yasser Ad-Dosari', ar: 'ياسر الدوسري', m: /yasser|dos+ari|dussary/i, s: [], a: AY('Yasser_Ad-Dussary_128kbps') },
+        { id: 'qatami', n: 'Nasser Al-Qatami', ar: 'ناصر القطامي', m: /qatami|katami/i, s: [], a: AY('Nasser_Alqatami_128kbps') },
+        { id: 'fares', n: 'Fares Abbad', ar: 'فارس عباد', m: /fares/i, s: [], a: AY('Fares_Abbad_64kbps') },
+        { id: 'budair', n: 'Salah Al-Budair', ar: 'صلاح البدير', m: /budair|budayr/i, s: [], a: AY('Salah_Al_Budair_128kbps') },
+        { id: 'qahtani', n: 'Khalid Al-Qahtani', ar: 'خالد القحطاني', m: /qahtan/i, s: [], a: AY('Khaalid_Abdullaah_al-Qahtaanee_192kbps') },
+        { id: 'tablawi', n: 'Muhammad Ath-Thablawi', ar: 'محمد الطبلاوي', m: /tablaw/i, s: [], a: AY('Mohammad_al_Tablaway_128kbps') },
+        { id: 'matroud', n: 'Abdullah Matroud', ar: 'عبدالله مطرود', m: /matroud|mtroud/i, s: [], a: AY('Abdullah_Matroud_128kbps') },
+        { id: 'alijaber', n: 'Ali Jaber', ar: 'علي جابر', m: /ali.{0,3}jaber/i, s: [], a: AY('Ali_Jaber_64kbps') }
     ];
     var FALLBACK_ID = 'alafasy';   // syaikh cadangan terakhir kalau semua server syaikh pilihan gagal
 
@@ -323,7 +367,7 @@
     // Susun ulang daftar syaikh: pilihan utama (+ server resmi mp3quran sebagai cadangan) + daftar lengkap
     function rebuild() {
         var cur = CURATED.map(function (c) {
-            return { id: c.id, n: c.n, ar: c.ar, sub: c.ar, m: c.m, s: c.s.slice(), main: true };
+            return { id: c.id, n: c.n, ar: c.ar, sub: c.ar, m: c.m, s: c.s.slice(), a: c.a || null, main: true };
         });
         var extra = [];
         apiRows.forEach(function (r) {
@@ -340,7 +384,7 @@
             if (!attached) {
                 var mo = r.mo.replace(/^rewayat\s+/i, '').replace(/^riwayat\s+/i, '');
                 extra.push({ id: 'mq' + r.i, n: r.n, ar: '', sub: mo + (r.c < 114 ? ' · ' + r.c + ' surat' : ''),
-                    s: [{ t: 'mq', b: r.b, l: r.l }], main: false });
+                    s: [{ t: 'mq', b: r.b, l: r.l }], a: null, main: false });
             }
         });
         extra.sort(function (a, b) { return a.n.toLowerCase() < b.n.toLowerCase() ? -1 : a.n.toLowerCase() > b.n.toLowerCase() ? 1 : 0; });
@@ -384,60 +428,118 @@
         }).catch(function () { return ''; });
     }
 
+    // Daftar alamat audio PER AYAT (berurutan: utama, lalu cadangan)
+    function buildAyahCandidates(rec, s, a) {
+        var out = [];
+        if (!rec || !rec.a) return out;
+        if (rec.a.ea) out.push({ url: 'https://everyayah.com/data/' + rec.a.ea + '/' + pad3(s) + pad3(a) + '.mp3' });
+        if (rec.a.ed) out.push({ url: 'https://cdn.islamic.network/quran/audio/128/' + rec.a.ed + '/' + globalAyah(s, a) + '.mp3' });
+        return out;
+    }
+
     /* ------------------------------------------------------------------
        4. STATE & PEMUTAR
+       Ada dua cara memutar:
+         - mode 'surah': satu berkas audio utuh per surat (mulai dari awal surat)
+         - mode 'ayah' : ayat demi ayat (mulai dari ayat / halaman / juz tertentu)
        ------------------------------------------------------------------ */
     var saved = lsGet('tartili_murottal_v1', {}) || {};
     var state = {
         rid: saved.rid || FALLBACK_ID,
         n: (saved.n >= 1 && saved.n <= 114) ? saved.n : 1,
+        ay: 1,
         rate: [0.75, 1, 1.25, 1.5].indexOf(saved.rate) >= 0 ? saved.rate : 1,
         loop: ['off', 'all', 'one'].indexOf(saved.loop) >= 0 ? saved.loop : 'off',
         open: false,
         recent: Array.isArray(saved.recent) ? saved.recent.slice(0, 4) : []
     };
+    if (saved.ay >= 1 && saved.ay <= SURAHS[state.n - 1].ay) state.ay = saved.ay;
     function persist() {
-        lsSet('tartili_murottal_v1', { rid: state.rid, n: state.n, rate: state.rate, loop: state.loop, recent: state.recent });
+        lsSet('tartili_murottal_v1', { rid: state.rid, n: state.n, ay: state.ay, rate: state.rate, loop: state.loop, recent: state.recent });
     }
 
     var audio = new Audio();
     audio.preload = 'none';
-    var token = 0;            // penanda proses muat terbaru (membatalkan proses lama)
+    var warm = new Audio();       // memanaskan ayat berikutnya supaya sambungan antar ayat mulus
+    warm.preload = 'auto';
+    var token = 0;                // penanda proses muat terbaru (membatalkan proses lama)
     var cands = [], candIdx = 0, effRec = null, usedFallback = false;
-    var loadedKey = '';       // "idSyaikh:surat" yang sedang dimuat di elemen audio
+    var loadedKey = '';           // "idSyaikh:surat" yang sedang dimuat di elemen audio
     var loadTimer = null, resumeAt = 0, wantPlay = false, busy = false, dragging = false;
     var statusMsg = '';
     var sleepMin = 0, sleepTimer = null;
+    var mode = 'surah', ayStart = 1, ayCur = 1, ayEnd = 1;
+    var gap = false;              // jeda sangat singkat antar ayat (jangan tampilkan spinner)
 
     function curRec() { return findReciter(state.rid) || findReciter(FALLBACK_ID); }
+    function supportsAyah(rec) { return !!(rec && rec.a); }
 
-    function startLoad(n, autoplay, fromTime) {
+    // ayah > 1 -> mulai dari ayat itu (mode per ayat). Selain itu mulai dari awal surat.
+    function startLoad(n, autoplay, fromTime, ayah) {
         token++;
         var my = token;
         clearTimeout(loadTimer);
         var rec = curRec();
-        effRec = rec; usedFallback = false;
-        state.n = n; persist();
-        wantPlay = !!autoplay;
-        resumeAt = fromTime || 0;
-        cands = buildCandidates(rec, n); candIdx = 0;
+        ayah = (ayah > 1 && ayah <= SURAHS[n - 1].ay) ? ayah : 1;
+        var swapped = false;
+        if (ayah > 1 && !supportsAyah(rec)) {
+            var fb = findReciter(FALLBACK_ID);
+            if (fb && supportsAyah(fb)) {
+                rec = fb; swapped = true;
+                toast(curRec().n + ' hanya mendukung mulai dari awal surat. Memakai ' + fb.n + ' untuk bagian ini.');
+            } else { ayah = 1; }
+        }
+        var full = ayah > 1 ? [] : buildCandidates(rec, n);
+        // syaikh yang hanya punya audio per ayat: surat utuh disambung ayat demi ayat
+        var useAyah = ayah > 1 || (!full.length && supportsAyah(rec));
+        effRec = rec; usedFallback = swapped;
+        state.n = n; state.ay = ayah;
+        mode = useAyah ? 'ayah' : 'surah';
+        if (useAyah) {
+            ayStart = ayah; ayCur = ayah; ayEnd = SURAHS[n - 1].ay;
+            cands = buildAyahCandidates(rec, n, ayah);
+        } else { cands = full; }
+        persist();
+        candIdx = 0; wantPlay = !!autoplay; resumeAt = fromTime || 0;
         loadedKey = '';
-        busy = true; statusMsg = '';
+        busy = true; gap = false; statusMsg = swapped ? 'Per ayat: ' + rec.n : '';
         try { audio.pause(); } catch (e) { /* abaikan */ }
         renderAll();
         tryNext(my);
     }
 
-    function tryNext(my) {
+    // Pindah ke ayat berikutnya / lompat ke ayat lain pada surat yang sama (mode per ayat)
+    function loadAyah(quiet) {
+        token++;
+        var my = token;
+        clearTimeout(loadTimer);
+        cands = buildAyahCandidates(effRec, state.n, ayCur); candIdx = 0;
+        resumeAt = 0; wantPlay = true;
+        state.ay = ayCur; persist();
+        gap = !!quiet;
+        if (gap) setTimeout(function () { if (my === token && gap) { gap = false; renderState(); } }, 1500);
+        renderHeader();
+        tryNext(my, quiet);
+    }
+    function jumpToAyah(a) {
+        var max = SURAHS[state.n - 1].ay;
+        a = Math.max(1, Math.min(max, a));
+        if (mode !== 'ayah') { startLoad(state.n, true, 0, a); return; }
+        ayCur = a;
+        busy = true; renderState();
+        loadAyah(false);
+    }
+
+    function tryNext(my, quiet) {
         if (my !== token) return;
         if (candIdx >= cands.length) { allFailed(my); return; }
         var c = cands[candIdx];
-        busy = true; renderState();
+        busy = true; if (!quiet) renderState();
         resolveUrl(c).then(function (url) {
             if (my !== token) return;
             if (!url) { candIdx++; tryNext(my); return; }
             clearTimeout(loadTimer);
-            loadTimer = setTimeout(function () { if (my === token && busy) failCurrent(my, 'lambat'); }, 20000);
+            loadTimer = setTimeout(function () { if (my === token && busy) failCurrent(my); }, 20000);
             audio.src = url;
             audio.playbackRate = state.rate;
             try { audio.load(); } catch (e) { /* abaikan */ }
@@ -471,16 +573,23 @@
         if (!usedFallback && fb && effRec && effRec.id !== FALLBACK_ID) {
             // semua server syaikh ini gagal -> pakai syaikh cadangan (pilihan pengguna tidak diubah)
             usedFallback = true; effRec = fb; resumeAt = 0;
-            cands = buildCandidates(fb, state.n); candIdx = 0;
+            cands = mode === 'ayah' ? buildAyahCandidates(fb, state.n, ayCur) : buildCandidates(fb, state.n);
+            candIdx = 0;
             statusMsg = 'Cadangan: ' + fb.n;
             toast('Syaikh ini sedang tidak bisa diputar. Memakai cadangan: ' + fb.n);
             tryNext(my);
             return;
         }
-        busy = false; wantPlay = false; loadedKey = '';
+        busy = false; gap = false; wantPlay = false; loadedKey = '';
         statusMsg = 'Gagal memuat. Periksa internet / coba syaikh lain';
         toast('Murottal gagal dimuat. Periksa koneksi internet atau pilih syaikh lain.');
         renderState();
+    }
+
+    function warmNext() {
+        if (mode !== 'ayah' || ayCur >= ayEnd) return;
+        var c = buildAyahCandidates(effRec, state.n, ayCur + 1)[0];
+        if (c && c.url) { try { warm.src = c.url; warm.load(); } catch (e) { /* abaikan */ } }
     }
 
     audio.addEventListener('error', function () {
@@ -497,13 +606,22 @@
         loadedKey = (effRec ? effRec.id : state.rid) + ':' + state.n;
         renderState();
     });
-    audio.addEventListener('playing', function () { busy = false; clearTimeout(loadTimer); setMediaSession(); renderState(); });
+    audio.addEventListener('playing', function () { gap = false; busy = false; clearTimeout(loadTimer); setMediaSession(); renderState(); warmNext(); });
     audio.addEventListener('waiting', function () { if (!audio.paused) { busy = true; renderState(); } });
     audio.addEventListener('canplay', function () { if (!audio.paused) { busy = false; renderState(); } });
     audio.addEventListener('pause', function () { renderState(); });
     audio.addEventListener('play', function () { renderState(); });
     audio.addEventListener('timeupdate', updateProgress);
     audio.addEventListener('ended', function () {
+        if (mode === 'ayah') {
+            if (ayCur < ayEnd) { ayCur++; loadAyah(true); return; }
+            // ayat terakhir surat ini sudah selesai
+            if (state.loop === 'one') { startLoad(state.n, true, 0, ayStart); return; }
+            if (state.loop === 'all' && state.n < 114) { startLoad(state.n + 1, true); return; }
+            wantPlay = false; state.ay = 1; persist();
+            mode = 'surah'; loadedKey = ''; statusMsg = '';        // selesai: tekan ▶ memutar ulang dari awal surat
+            renderAll(); return;
+        }
         if (state.loop === 'one') { audio.currentTime = 0; audio.play().catch(function () { }); return; }
         if (state.loop === 'all' && state.n < 114) { startLoad(state.n + 1, true); return; }
         wantPlay = false; audio.currentTime = 0; renderState(); updateProgress();
@@ -522,7 +640,7 @@
             if (audio.paused) { wantPlay = true; var p = audio.play(); if (p && p.catch) p.catch(function () { }); }
             else { wantPlay = false; audio.pause(); }
         } else {
-            startLoad(state.n, true);
+            startLoad(state.n, true, 0, state.ay);
         }
     }
     function playSurah(n) { if (n < 1) n = 114; if (n > 114) n = 1; startLoad(n, true); }
@@ -545,43 +663,49 @@
         if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
         try {
             var s = SURAHS[state.n - 1], r = effRec || curRec();
-            navigator.mediaSession.metadata = new MediaMetadata({ title: 'Surat ' + s.lat, artist: r.n, album: 'Murottal · TartiliKu' });
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: 'Surat ' + s.lat + (mode === 'ayah' ? ' · Ayat ' + ayCur : ''), artist: r.n, album: 'Murottal · TartiliKu' });
             navigator.mediaSession.setActionHandler('play', function () { togglePlay(); });
             navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
             navigator.mediaSession.setActionHandler('previoustrack', function () { playSurah(state.n - 1); });
             navigator.mediaSession.setActionHandler('nexttrack', function () { playSurah(state.n + 1); });
-            navigator.mediaSession.setActionHandler('seekto', function (d) { if (d && isFinite(d.seekTime)) audio.currentTime = d.seekTime; });
+            navigator.mediaSession.setActionHandler('seekto', function (d) {
+                if (mode === 'surah' && d && isFinite(d.seekTime)) audio.currentTime = d.seekTime;
+            });
         } catch (e) { /* abaikan */ }
     }
 
     /* ------------------------------------------------------------------
-       5. PENCARIAN (surat / juz / halaman)
+       5. PENCARIAN & POSISI (surat / juz / halaman / ayat)
        ------------------------------------------------------------------ */
-    var search = { mode: 'surat', q: '' };
+    var search = { mode: 'surat', q: '', ay: { s: state.n, a: state.ay } };
 
     function runSearch() {
-        var q = search.q.trim(), mode = search.mode, m;
+        var q = search.q.trim(), sm = search.mode, m;
         // Kata awalan otomatis: "juz 30", "hal 604" -> pindah mode
-        if ((m = q.match(/^(?:juz|jus|j)\s*(\d{1,2})$/i))) { mode = 'juz'; q = m[1]; }
-        else if ((m = q.match(/^(?:halaman|hal|h|page|p)\s*(\d{1,3})$/i))) { mode = 'hal'; q = m[1]; }
-        var res = { mode: mode, list: SURAHS, note: '' };
-        if (!q) { if (mode !== 'surat') res.list = []; return res; }
+        if ((m = q.match(/^(?:juz|jus|j)\s*(\d{1,2})$/i))) { sm = 'juz'; q = m[1]; }
+        else if ((m = q.match(/^(?:halaman|hal|h|page|p)\s*(\d{1,3})$/i))) { sm = 'hal'; q = m[1]; }
+        var res = { mode: sm, list: SURAHS, note: '' };
+        if (sm === 'ayat') { res.list = []; return res; }
+        if (!q) { if (sm !== 'surat') res.list = []; return res; }
 
-        if (mode === 'juz') {
+        if (sm === 'juz') {
             var j = parseInt(q, 10);
             if (!(j >= 1 && j <= 30)) { res.list = []; res.note = 'Juz hanya 1 sampai 30.'; return res; }
             var a = JUZ_START[j - 1], b = juzEndPage(j);
             res.list = SURAHS.filter(function (s) { return s.pg <= b && s.endPg >= a; });
+            res.juz = j;
             res.note = 'Juz ' + j + ' · halaman ' + a + '–' + b + ' · ' + res.list.length + ' surat';
             return res;
         }
-        if (mode === 'hal') {
+        if (sm === 'hal') {
             var p = parseInt(q, 10);
             if (!(p >= 1 && p <= 604)) { res.list = []; res.note = 'Halaman hanya 1 sampai 604 (Mushaf Madinah).'; return res; }
             res.list = SURAHS.filter(function (s, i) {
                 var next = SURAHS[i + 1];
                 return (s.pg <= p && (!next || p < next.pg)) || s.pg === p;
             });
+            res.page = p;
             res.note = 'Halaman ' + p + ' · Juz ' + juzOfPage(p);
             return res;
         }
@@ -597,6 +721,57 @@
             return (nq && s.key.indexOf(nq) >= 0) || (aq && s.arKey.indexOf(aq) >= 0);
         });
         return res;
+    }
+
+    // ----- Awal halaman -> (surat, ayat). Diambil dari API gratis, disimpan di perangkat. -----
+    var PAGE_KEY = 'tartili_pagemap_v1';
+    var pageMap = lsGet(PAGE_KEY, {}) || {};
+    JUZ_START.forEach(function (p, i) { pageMap[p] = JUZ_AYAH[i][0] + ':' + JUZ_AYAH[i][1]; });   // titik pasti
+
+    function parseKey(k, approx) {
+        var m = String(k).match(/^(\d+):(\d+)$/);
+        if (!m) return null;
+        var s = parseInt(m[1], 10), a = parseInt(m[2], 10);
+        if (!(s >= 1 && s <= 114) || !(a >= 1 && a <= SURAHS[s - 1].ay)) return null;
+        return { s: s, a: a, approx: !!approx };
+    }
+    // Perkiraan kalau API tidak bisa dijangkau (kurang akurat bila surat dimulai di tengah halaman)
+    function estimatePage(p) {
+        var idx = 0;
+        for (var i = 0; i < SURAHS.length; i++) { if (SURAHS[i].pg <= p) { idx = i; if (SURAHS[i].pg === p) break; } }
+        var s = SURAHS[idx];
+        var a = 1;
+        if (p > s.pg) a = Math.max(1, Math.min(s.ay, 1 + Math.round(((p - s.pg) / (s.endPg - s.pg + 1)) * s.ay)));
+        return { s: s.n, a: a, approx: true };
+    }
+    var pagePending = {};
+    function resolvePage(p) {
+        if (pageMap[p]) { var hit = parseKey(pageMap[p], false); if (hit) return Promise.resolve(hit); }
+        if (pagePending[p]) return pagePending[p];
+        var pr = fetchJson('https://api.quran.com/api/v4/verses/by_page/' + p + '?per_page=1&fields=verse_key', 8000)
+            .then(function (j) {
+                var k = j && j.verses && j.verses[0] && j.verses[0].verse_key;
+                if (!k) throw new Error('kosong');
+                return k;
+            })
+            .catch(function () {
+                return fetchJson('https://api.alquran.cloud/v1/page/' + p + '/quran-uthmani', 12000).then(function (j) {
+                    var a = j && j.data && j.data.ayahs && j.data.ayahs[0];
+                    if (!a) throw new Error('kosong');
+                    return a.surah.number + ':' + a.numberInSurah;
+                });
+            })
+            .then(function (k) {
+                var r = parseKey(k, false);
+                if (!r) throw new Error('tidak valid');
+                pageMap[p] = k;
+                lsSet(PAGE_KEY, pageMap);
+                return r;
+            })
+            .catch(function () { return estimatePage(p); })
+            .then(function (r) { delete pagePending[p]; return r; });
+        pagePending[p] = pr;
+        return pr;
     }
 
     /* ------------------------------------------------------------------
@@ -627,7 +802,7 @@
             '<div class="mp-top">' +
               '<button type="button" class="mp-play" id="mpPlay" aria-label="Putar murottal"></button>' +
               '<button type="button" class="mp-info" id="mpInfo" aria-expanded="false" aria-controls="mpPanel">' +
-                '<span class="mp-tag"><span>Murottal</span><span class="mp-ar" id="mpAr" lang="ar" dir="rtl"></span></span>' +
+                '<span class="mp-tag" id="mpTag">Murottal</span>' +
                 '<span class="mp-title"><b id="mpName"></b></span>' +
                 '<span class="mp-sub" id="mpSub"></span>' +
               '</button>' +
@@ -652,13 +827,15 @@
                 '<button type="button" class="mp-chip" id="mpRate" title="Kecepatan"><b id="mpRateTxt">1x</b></button>' +
                 '<button type="button" class="mp-chip" id="mpSleep" title="Timer tidur">' + IC.timer + '<span id="mpSleepTxt">Timer</span></button>' +
               '</div>' +
+              '<div class="mp-from">Mulai dari</div>' +
               '<div class="mp-search">' +
-                '<div class="mp-modes" role="tablist" aria-label="Cari berdasarkan">' +
+                '<div class="mp-modes" role="tablist" aria-label="Mulai dari">' +
                   '<button type="button" role="tab" data-mode="surat" class="on">Surat</button>' +
                   '<button type="button" role="tab" data-mode="juz">Juz</button>' +
                   '<button type="button" role="tab" data-mode="hal">Halaman</button>' +
+                  '<button type="button" role="tab" data-mode="ayat">Ayat</button>' +
                 '</div>' +
-                '<label class="mp-input">' + IC.search +
+                '<label class="mp-input" id="mpInputWrap">' + IC.search +
                   '<input type="search" id="mpQuery" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Cari surat, juz, atau halaman">' +
                   '<button type="button" id="mpClear" aria-label="Hapus pencarian" hidden>' + IC.close + '</button>' +
                 '</label>' +
@@ -670,24 +847,30 @@
     }
 
     // ----- tampilan yang berubah-ubah -----
+    function shownAyah() {
+        if (mode === 'ayah') return ayCur;
+        return (!loadedKey && state.ay > 1) ? state.ay : 0;
+    }
     function renderHeader() {
-        var s = SURAHS[state.n - 1];
+        var s = SURAHS[state.n - 1], a = shownAyah();
         $('mpName').textContent = s.n + '. ' + s.lat;
-        $('mpAr').textContent = s.ar;
+        $('mpTag').textContent = a ? 'Murottal · Ayat ' + a : 'Murottal';
     }
     function renderState() {
         if (!bar) return;
         var btn = $('mpPlay');
-        bar.classList.toggle('is-playing', isPlaying() && !busy);
-        bar.classList.toggle('is-busy', !!busy);
-        btn.innerHTML = busy ? '<span class="mp-spin" aria-hidden="true"></span>' : (isPlaying() ? IC.pause : IC.play);
-        btn.setAttribute('aria-label', isPlaying() ? 'Jeda murottal' : 'Putar murottal');
+        var spin = busy && !gap, playingNow = isPlaying() || gap;
+        bar.classList.toggle('is-playing', playingNow && !spin);
+        bar.classList.toggle('is-busy', !!spin);
+        btn.innerHTML = spin ? '<span class="mp-spin" aria-hidden="true"></span>' : (playingNow ? IC.pause : IC.play);
+        btn.setAttribute('aria-label', playingNow ? 'Jeda murottal' : 'Putar murottal');
         var r = effRec && usedFallback ? effRec : curRec();
         var sub = r.n;
         if (busy) sub += ' · Memuat…';
         else if (statusMsg) sub += ' · ' + statusMsg;
         else if (!loadedKey) sub += ' · Ketuk ▶ untuk memutar';
         $('mpSub').textContent = sub;
+        renderHeader();
         updateProgress();
         markActive();
     }
@@ -704,54 +887,107 @@
         if (!bar) return;
         var r = curRec();
         $('mpRcName').textContent = r.n;
-        var sub = $('mpSub');
-        if (sub && !busy) renderState();
+        if ($('mpSub') && !busy) renderState();
     }
     function updateProgress() {
         if (!bar) return;
         var d = audio.duration, t = audio.currentTime || 0;
         var has = isFinite(d) && d > 0 && loadedKey;
-        var pct = has ? Math.min(100, (t / d) * 100) : 0;
+        var pct, curTxt, durTxt;
+        if (mode === 'ayah' && loadedKey) {
+            // mode per ayat: bilah menunjukkan posisi ayat di antara ayat yang akan diputar
+            var count = ayEnd - ayStart + 1, frac = has ? Math.min(1, t / d) : 0;
+            pct = Math.min(100, ((ayCur - ayStart) + frac) / count * 100);
+            curTxt = 'Ay. ' + ayCur; durTxt = 'Ay. ' + ayEnd;
+        } else {
+            pct = has ? Math.min(100, (t / d) * 100) : 0;
+            curTxt = fmt(has ? t : 0); durTxt = fmt(has ? d : 0);
+        }
         $('mpMini').style.width = pct + '%';
-        $('mpCur').textContent = fmt(has ? t : 0);
-        $('mpDur').textContent = fmt(has ? d : 0);
+        $('mpCur').textContent = curTxt;
+        $('mpDur').textContent = durTxt;
         if (!dragging) {
             var sk = $('mpSeek');
-            sk.value = has ? Math.round((t / d) * 1000) : 0;
+            sk.value = Math.round(pct * 10);
             sk.style.setProperty('--p', pct + '%');
         }
     }
 
-    // ----- daftar surat -----
-    var lastListKey = '';
+    // Peringatan kalau syaikh terpilih hanya mendukung audio utuh per surat
+    function ayahNote() {
+        var r = curRec();
+        if (supportsAyah(r)) return '';
+        var fb = findReciter(FALLBACK_ID);
+        return '<div class="mp-warn">' + esc(r.n) + ' hanya mendukung mulai dari awal surat. Untuk mulai dari juz, halaman, atau ayat, aplikasi memakai ' +
+            esc(fb ? fb.n : 'syaikh cadangan') + ' ' + '<button type="button" class="mp-link" data-act="pick">atau pilih syaikh lain</button></div>';
+    }
+    function startCard(act, attrs, title, sub, enabled) {
+        return '<button type="button" class="mp-start" data-act="' + act + '"' + attrs + (enabled ? '' : ' disabled') + '>' +
+            '<span class="mp-start-ico">' + IC.play + '</span>' +
+            '<span class="mp-start-t"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
+    }
+    function pageCardText(r, p) {
+        var s = SURAHS[r.s - 1];
+        return { title: 'Mulai dari awal halaman ' + p, sub: s.lat + ' ayat ' + r.a + ' · Juz ' + juzOfPage(p) + (r.approx ? ' · perkiraan' : '') };
+    }
+
+    // ----- area daftar: surat / juz / halaman / ayat -----
     function renderList(scrollToActive) {
         if (!bar) return;
+        var qm = search.q.trim().match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);          // "36:5" -> tab Ayat
+        if (qm && +qm[1] >= 1 && +qm[1] <= 114) {
+            search.mode = 'ayat'; search.q = ''; $('mpQuery').value = '';
+            search.ay = { s: +qm[1], a: Math.max(1, Math.min(SURAHS[+qm[1] - 1].ay, +qm[2])) };
+        }
         var res = runSearch();
         var list = $('mpList'), note = $('mpNote');
-        // sinkronkan tab mode kalau awalan otomatis dipakai (mis. "juz 30")
         Array.prototype.forEach.call(bar.querySelectorAll('.mp-modes button'), function (b) {
-            b.classList.toggle('on', b.getAttribute('data-mode') === res.mode);
-            b.setAttribute('aria-selected', b.getAttribute('data-mode') === res.mode ? 'true' : 'false');
+            var on = b.getAttribute('data-mode') === res.mode;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
         });
+        var isAyat = res.mode === 'ayat';
+        $('mpInputWrap').style.display = isAyat ? 'none' : '';
         var ph = { surat: 'Cari nama atau nomor surat', juz: 'Ketik nomor juz (1–30)', hal: 'Ketik nomor halaman (1–604)' };
-        $('mpQuery').placeholder = ph[res.mode];
-        $('mpQuery').setAttribute('inputmode', res.mode === 'surat' ? 'search' : 'numeric');
+        if (!isAyat) {
+            $('mpQuery').placeholder = ph[res.mode];
+            $('mpQuery').setAttribute('inputmode', res.mode === 'surat' ? 'search' : 'numeric');
+        }
         $('mpClear').hidden = !search.q;
 
+        if (isAyat) { note.textContent = 'Pilih surat dan nomor ayat, lalu putar.'; list.innerHTML = ayatFormHtml(); refreshAyForm(); return; }
+
         var html = '';
-        if (!search.q.trim() && res.mode === 'juz') {
+        var qEmpty = !search.q.trim();
+        if (qEmpty && res.mode === 'juz') {
             html = '<div class="mp-juzgrid">';
-            for (var j = 1; j <= 30; j++) html += '<button type="button" data-juz="' + j + '">' + j + '</button>';
+            for (var j = 1; j <= 30; j++) html += '<button type="button" data-juz="' + j + '" title="Juz ' + j + ' · ' + SURAHS[JUZ_AYAH[j - 1][0] - 1].lat + ' ' + JUZ_AYAH[j - 1][1] + '">' + j + '</button>';
             html += '</div>';
-            note.textContent = 'Pilih juz, atau ketik nomornya di atas.';
-        } else if (!search.q.trim() && res.mode === 'hal') {
-            html = '<div class="mp-empty">Ketik nomor halaman (1–604, Mushaf Madinah) untuk melihat surat yang ada di halaman itu.</div>';
+            note.textContent = 'Pilih juz, lalu tekan "Mulai dari awal juz".';
+        } else if (qEmpty && res.mode === 'hal') {
+            html = '<div class="mp-empty">Ketik nomor halaman (1–604, Mushaf Madinah). Murottal akan dimulai tepat dari awal halaman itu.</div>';
             note.textContent = '';
         } else if (!res.list.length) {
             html = '<div class="mp-empty">' + esc(res.note || 'Tidak ditemukan. Coba ejaan lain, mis. "syams" / "shams".') + '</div>';
             note.textContent = '';
         } else {
-            note.textContent = res.note || (search.q.trim() ? res.list.length + ' surat ditemukan' : '114 surat · ketuk untuk memutar');
+            if (res.mode === 'juz' && res.juz) {
+                var ja = JUZ_AYAH[res.juz - 1], js = SURAHS[ja[0] - 1];
+                html += startCard('juz', ' data-j="' + res.juz + '"', 'Mulai dari awal juz ' + res.juz, js.lat + ' ayat ' + ja[1] + ' · hal ' + JUZ_START[res.juz - 1], true) + ayahNote();
+            } else if (res.mode === 'hal' && res.page) {
+                html += startCard('page', ' id="mpPageCard" data-p="' + res.page + '"', 'Mulai dari awal halaman ' + res.page, 'Mencari posisi halaman…', false) + ayahNote();
+                resolvePage(res.page).then(function (r) {
+                    var el = $('mpPageCard');
+                    if (!el || el.getAttribute('data-p') !== String(res.page)) return;
+                    var t = pageCardText(r, res.page);
+                    el.querySelector('b').textContent = t.title;
+                    el.querySelector('small').textContent = t.sub;
+                    el.setAttribute('data-s', r.s); el.setAttribute('data-a', r.a);
+                    el.disabled = false;
+                });
+            }
+            note.textContent = res.note || (search.q.trim() ? res.list.length + ' surat ditemukan' : '114 surat · ketuk untuk mulai dari awal surat');
+            if (res.mode === 'juz' || res.mode === 'hal') note.textContent += ' · ketuk surat = dari awal surat';
             res.list.forEach(function (s) {
                 html += '<button type="button" role="option" class="mp-item" data-n="' + s.n + '">' +
                     '<span class="mp-num"><i>' + s.n + '</i></span>' +
@@ -764,6 +1000,44 @@
         list.innerHTML = html;
         markActive(scrollToActive);
     }
+
+    // ----- formulir "Ayat" -----
+    function ayatFormHtml() {
+        var sa = search.ay;
+        var opts = SURAHS.map(function (s) {
+            return '<option value="' + s.n + '"' + (s.n === sa.s ? ' selected' : '') + '>' + s.n + '. ' + esc(s.lat) + '</option>';
+        }).join('');
+        return '<div class="mp-ayform">' +
+            '<label class="mp-field"><span>Surat</span><select id="mpAySurah" aria-label="Pilih surat">' + opts + '</select></label>' +
+            '<div class="mp-field"><span>Mulai dari ayat</span>' +
+              '<div class="mp-stepper">' +
+                '<button type="button" id="mpAyMinus" aria-label="Kurangi ayat">−</button>' +
+                '<input type="number" id="mpAyNum" inputmode="numeric" min="1" value="' + sa.a + '" aria-label="Nomor ayat">' +
+                '<button type="button" id="mpAyPlus" aria-label="Tambah ayat">+</button>' +
+              '</div>' +
+              '<small id="mpAyMax"></small>' +
+            '</div>' +
+            startCard('ayat', ' id="mpAyGo"', 'Putar dari ayat', '', true) +
+            ayahNote() +
+        '</div>';
+    }
+    function refreshAyForm() {
+        var sa = search.ay, s = SURAHS[sa.s - 1];
+        sa.a = Math.max(1, Math.min(s.ay, sa.a || 1));
+        var num = $('mpAyNum');
+        if (!num) return;
+        num.max = s.ay;
+        if (document.activeElement !== num) num.value = sa.a;
+        $('mpAyMax').textContent = 'dari ' + s.ay + ' ayat · Hal ' + s.pg + ' · Juz ' + s.juz;
+        var go = $('mpAyGo');
+        go.querySelector('b').textContent = 'Putar dari ayat ' + sa.a;
+        go.querySelector('small').textContent = 'Surat ' + s.lat + (sa.a === 1 ? ' · dari awal surat' : '');
+    }
+    function playFromAyahForm() {
+        var sa = search.ay;
+        startLoad(sa.s, true, 0, sa.a);
+    }
+
     function markActive(scroll) {
         if (!bar) return;
         var items = bar.querySelectorAll('.mp-item');
@@ -793,7 +1067,7 @@
     /* ------------------------------------------------------------------
        7. LEMBAR PILIH SYAIKH
        ------------------------------------------------------------------ */
-    var sheet = null, sheetOpen = false, sheetQ = '';
+    var sheet = null, sheetOpen = false, sheetQ = '', sheetOnlyAyah = false;
     function buildSheet() {
         sheet = document.createElement('div');
         sheet.className = 'mp-sheet';
@@ -805,6 +1079,7 @@
               '<label class="mp-input">' + IC.search +
                 '<input type="search" id="mpSheetQ" placeholder="Cari nama syaikh…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cari syaikh">' +
               '</label>' +
+              '<button type="button" class="mp-chip mp-filter" id="mpOnlyAyah" aria-pressed="false">Hanya yang bisa mulai dari ayat / halaman / juz</button>' +
               '<div class="mp-note" id="mpSheetNote"></div>' +
               '<div class="mp-sheet-list" id="mpSheetList"></div>' +
             '</div>';
@@ -812,15 +1087,17 @@
         sheet.addEventListener('click', function (e) {
             if (e.target === sheet || e.target.closest('#mpSheetClose')) { closeSheet(); return; }
             var it = e.target.closest('[data-rid]');
-            if (it) chooseReciter(it.getAttribute('data-rid'));
-            if (e.target.closest('#mpRetryApi')) loadApi(true);
+            if (it) { chooseReciter(it.getAttribute('data-rid')); return; }
+            if (e.target.closest('#mpRetryApi')) { loadApi(true); return; }
+            if (e.target.closest('#mpOnlyAyah')) { sheetOnlyAyah = !sheetOnlyAyah; renderSheet(); }
         });
         $('mpSheetQ').addEventListener('input', function () { sheetQ = this.value; renderSheet(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
     }
-    function openSheet() {
+    function openSheet(onlyAyah) {
         if (!sheet) buildSheet();
         sheetOpen = true; sheetQ = ''; $('mpSheetQ').value = '';
+        sheetOnlyAyah = !!onlyAyah;
         sheet.classList.add('open');
         renderSheet();
         if (apiState === 'idle' || apiState === 'fail') loadApi(apiState === 'fail');
@@ -838,11 +1115,13 @@
     }
     function recItem(r) {
         var on = r.id === state.rid;
-        var srcN = r.s.length;
+        var pills = '';
+        if (r.a) pills += '<span class="mp-rec-bk ay" title="Bisa mulai dari ayat, halaman, atau juz tertentu">Per ayat</span>';
+        if (r.s.length) pills += '<span class="mp-rec-bk" title="Jumlah server (utama + cadangan)">' + r.s.length + ' server</span>';
         return '<button type="button" class="mp-rec' + (on ? ' active' : '') + '" data-rid="' + esc(r.id) + '">' +
             '<span class="mp-rec-ico">' + IC.mic + '</span>' +
             '<span class="mp-rec-t"><b>' + esc(r.n) + '</b>' + (r.sub ? '<small' + (r.main ? ' lang="ar" dir="auto"' : '') + '>' + esc(r.sub) + '</small>' : '') + '</span>' +
-            '<span class="mp-rec-bk" title="Jumlah server (utama + cadangan)">' + srcN + ' server</span>' +
+            '<span class="mp-rec-pills">' + pills + '</span>' +
             (on ? '<span class="mp-rec-ck" aria-hidden="true">✓</span>' : '') +
         '</button>';
     }
@@ -850,11 +1129,16 @@
         if (!sheet) return;
         var sq = sheetQ.trim();
         var q = norm(sq), aq = stripArabic(sq);
-        function ok(r) { return !q && !aq || (q && norm(r.n + ' ' + (r.main ? '' : r.sub)).indexOf(q) >= 0) || (aq && stripArabic(r.ar).indexOf(aq) >= 0); }
+        function ok(r) {
+            if (sheetOnlyAyah && !r.a) return false;
+            return !q && !aq || (q && norm(r.n + ' ' + (r.main ? '' : r.sub)).indexOf(q) >= 0) || (aq && stripArabic(r.ar).indexOf(aq) >= 0);
+        }
+        var f = $('mpOnlyAyah');
+        f.classList.toggle('on', sheetOnlyAyah); f.setAttribute('aria-pressed', sheetOnlyAyah ? 'true' : 'false');
         var html = '', shown = 0;
         var main = ALL.filter(function (r) { return r.main && ok(r); });
         var rest = ALL.filter(function (r) { return !r.main && ok(r); });
-        if (!q && !aq && state.recent.length) {
+        if (!q && !aq && !sheetOnlyAyah && state.recent.length) {
             var rec = state.recent.map(findReciter).filter(Boolean);
             if (rec.length) { html += '<div class="mp-grp">Terakhir dipakai</div>' + rec.map(recItem).join(''); }
         }
@@ -868,13 +1152,16 @@
         var r = findReciter(id);
         if (!r) return;
         var was = isPlaying();
+        // kalau sedang memutar per ayat dan syaikh baru mendukungnya, lanjut dari ayat yang sama
+        var keepAyah = (mode === 'ayah' && r.a) ? ayCur : 1;
         state.rid = id;
         state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 4);
         persist();
         closeSheet();
         renderReciterButton();
-        if (was || busy) startLoad(state.n, true, 0);
-        else { loadedKey = ''; statusMsg = ''; try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) { /* abaikan */ } renderAll(); }
+        if (was || busy) startLoad(state.n, true, 0, keepAyah);
+        else { loadedKey = ''; statusMsg = ''; mode = 'surah'; try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) { /* abaikan */ } renderAll(); }
+        if (search.mode !== 'surat' && state.open) renderList(false);      // peringatan "hanya awal surat" ikut menyesuaikan
         toast('Syaikh: ' + r.n);
     }
 
@@ -892,7 +1179,7 @@
         $('mpNext').addEventListener('click', function () { playSurah(state.n + 1); });
         $('mpInfo').addEventListener('click', function () { setOpen(!state.open); });
         $('mpToggle').addEventListener('click', function () { setOpen(!state.open); });
-        $('mpReciter').addEventListener('click', openSheet);
+        $('mpReciter').addEventListener('click', function () { openSheet(false); });
 
         $('mpLoop').addEventListener('click', function () {
             state.loop = state.loop === 'off' ? 'all' : state.loop === 'all' ? 'one' : 'off';
@@ -909,12 +1196,18 @@
         });
 
         var sk = $('mpSeek');
+        function seekAyah() {
+            var count = ayEnd - ayStart + 1;
+            return ayStart + Math.min(count - 1, Math.floor(sk.value / 1000 * count));
+        }
         sk.addEventListener('input', function () {
             dragging = true;
             sk.style.setProperty('--p', (sk.value / 10) + '%');
-            if (isFinite(audio.duration)) $('mpCur').textContent = fmt(audio.duration * sk.value / 1000);
+            if (mode === 'ayah' && loadedKey) $('mpCur').textContent = 'Ay. ' + seekAyah();
+            else if (isFinite(audio.duration)) $('mpCur').textContent = fmt(audio.duration * sk.value / 1000);
         });
         sk.addEventListener('change', function () {
+            if (mode === 'ayah' && loadedKey) { var a = seekAyah(); dragging = false; if (a !== ayCur) jumpToAyah(a); else updateProgress(); return; }
             if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = audio.duration * sk.value / 1000;
             dragging = false;
         });
@@ -924,18 +1217,51 @@
             if (!b) return;
             search.mode = b.getAttribute('data-mode');
             search.q = ''; $('mpQuery').value = '';
+            if (search.mode === 'ayat') search.ay = { s: state.n, a: state.ay > 0 ? state.ay : 1 };
             renderList(true);
-            $('mpQuery').focus();
+            if (search.mode !== 'ayat') $('mpQuery').focus();
         });
         $('mpQuery').addEventListener('input', function () { search.q = this.value; renderList(false); });
         $('mpClear').addEventListener('click', function () { search.q = ''; $('mpQuery').value = ''; renderList(true); $('mpQuery').focus(); });
-        $('mpList').addEventListener('click', function (e) {
+
+        var listEl = $('mpList');
+        listEl.addEventListener('click', function (e) {
             var jb = e.target.closest('[data-juz]');
             if (jb) { search.q = jb.getAttribute('data-juz'); $('mpQuery').value = search.q; renderList(false); return; }
+            var act = e.target.closest('[data-act]');
+            if (act) {
+                var kind = act.getAttribute('data-act');
+                if (kind === 'pick') { openSheet(true); return; }
+                if (act.disabled) return;
+                if (kind === 'juz') {
+                    var j = parseInt(act.getAttribute('data-j'), 10), ja = JUZ_AYAH[j - 1];
+                    startLoad(ja[0], true, 0, ja[1]); return;
+                }
+                if (kind === 'page') {
+                    var ps = parseInt(act.getAttribute('data-s'), 10), pa = parseInt(act.getAttribute('data-a'), 10);
+                    if (ps) startLoad(ps, true, 0, pa);
+                    return;
+                }
+                if (kind === 'ayat') { playFromAyahForm(); return; }
+            }
+            if (e.target.closest('#mpAyMinus')) { search.ay.a -= 1; refreshAyForm(); $('mpAyNum').value = search.ay.a; return; }
+            if (e.target.closest('#mpAyPlus')) { search.ay.a += 1; refreshAyForm(); $('mpAyNum').value = search.ay.a; return; }
             var it = e.target.closest('.mp-item');
             if (!it) return;
             var n = parseInt(it.getAttribute('data-n'), 10);
-            if (n === state.n && loadedKey) { togglePlay(); } else { startLoad(n, true); }
+            if (n === state.n && loadedKey && mode === 'surah') { togglePlay(); } else { startLoad(n, true); }
+        });
+        listEl.addEventListener('change', function (e) {
+            if (e.target.id === 'mpAySurah') { search.ay = { s: parseInt(e.target.value, 10), a: 1 }; refreshAyForm(); $('mpAyNum').value = 1; }
+        });
+        listEl.addEventListener('input', function (e) {
+            if (e.target.id === 'mpAyNum') { var v = parseInt(e.target.value, 10); if (v >= 1) { search.ay.a = v; refreshAyForm(); } }
+        });
+        listEl.addEventListener('focusout', function (e) {
+            if (e.target.id === 'mpAyNum') { refreshAyForm(); e.target.value = search.ay.a; }
+        });
+        listEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target.id === 'mpAyNum') { e.preventDefault(); refreshAyForm(); playFromAyahForm(); }
         });
 
         // Murottal dijeda saat pengguna meninggalkan Menu Utama (supaya tidak bentrok dengan audio pelajaran)
@@ -953,11 +1279,12 @@
 
     // Untuk pengujian / panggilan dari berkas lain
     window.TartiliMurottal = {
-        play: function (n) { playSurah(n || state.n); },
+        play: function (n, ayah) { startLoad(n || state.n, true, 0, ayah); },
         pause: function () { audio.pause(); },
         toggle: togglePlay,
         surahs: SURAHS,
-        search: function (q, mode) { search.q = q; search.mode = mode || 'surat'; return runSearch(); }
+        search: function (q, mode) { search.q = q; search.mode = mode || 'surat'; return runSearch(); },
+        resolvePage: resolvePage
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

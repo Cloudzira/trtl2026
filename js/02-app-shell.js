@@ -80,6 +80,8 @@ applyTheme(savedTheme, false);
 
 // ===== INFO VERSI BARU =====
 function showUpdateBanner() {
+    // Kartu pembaruan baru (js/19-update-notice.js); banner kecil di bawah hanya cadangan
+    if (window.TartiliUpdate) { window.TartiliUpdate.check({ force: true }); return; }
     if (document.getElementById('updateBanner')) return;
     const bar = document.createElement('div');
     bar.id = 'updateBanner';

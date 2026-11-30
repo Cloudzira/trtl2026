@@ -7,7 +7,7 @@
    TIDAK menyentuh: Firestore, Firebase Auth, upload setoran (Apps Script),
    gambar halaman (sudah di-cache oleh app.js), dan permintaan selain GET.
    ===================================================================== */
-const VERSION = 'v8';                       // naikkan angka ini kalau ingin memaksa cache aplikasi dibuat ulang
+const VERSION = 'v9';                       // naikkan angka ini kalau ingin memaksa cache aplikasi dibuat ulang
 const SHELL_CACHE = `tartili-shell-${VERSION}`;
 const EXT_CACHE = `tartili-ext-${VERSION}`;
 const MEDIA_CACHE = 'tartili-media-v1';     // sampul + audio (dibiarkan tetap supaya unduhan offline tidak hilang)
@@ -19,6 +19,7 @@ const SHELL_FILES = [
   './',
   'css/styles.css',
   'css/murottal.css',
+  'css/update-notice.css',
   'js/init-viewport-height.js',
   'js/init-theme-registry.js',
   'js/init-splash.js',
@@ -41,6 +42,7 @@ const SHELL_FILES = [
   'js/16-fullscreen.js',
   'js/17-instant-start.js',
   'js/18-murottal.js',
+  'js/19-update-notice.js',
   'js/belajar.js',
   'js/bintang.js',
   'data/tartili1.js',
@@ -81,6 +83,18 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'SKIP_WAITING') self.skipWaiting();
+  // Tombol "Perbarui Sekarang": ambil ulang semua berkas aplikasi dari server, lalu beri tahu halaman
+  if (data.type === 'REFRESH_SHELL') {
+    event.waitUntil((async () => {
+      try {
+        const cache = await caches.open(SHELL_CACHE);
+        await Promise.all(SHELL_FILES.map((f) =>
+          cache.add(new Request(f, { cache: 'reload' })).catch(() => {})
+        ));
+      } catch (e) { /* abaikan */ }
+      if (event.ports && event.ports[0]) event.ports[0].postMessage({ type: 'SHELL_REFRESHED' });
+    })());
+  }
   // Halaman mengirim daftar modul/font eksternal yang sudah dimuat agar ikut disimpan
   if (data.type === 'CACHE_EXTERNAL' && Array.isArray(data.urls)) {
     event.waitUntil((async () => {
@@ -105,6 +119,8 @@ self.addEventListener('fetch', (event) => {
 
   // 1) Berkas aplikasi sendiri
   if (url.origin === self.location.origin) {
+    // version.json harus selalu dari server (dipakai notifikasi pembaruan), jangan di-cache
+    if (/\/version\.json$/.test(url.pathname)) return;
     if (req.mode === 'navigate') {
       event.respondWith(shellSWR(event, true));
     } else if (/\/tartili\d\.js$/.test(url.pathname)) {

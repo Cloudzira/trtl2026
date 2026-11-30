@@ -51,7 +51,8 @@ tidak boleh ditukar. Urutan yang sama tertulis di bagian bawah `index.html`.
 | 15 | `15-offline-manager.js` | Simpan jilid untuk offline |
 | 16 | `16-fullscreen.js` | Layar penuh |
 | 17 | `17-instant-start.js` | **Boot**: langsung tampilkan menu dari salinan profil lokal |
-| 18 | `18-murottal.js` | **Bar Murottal** 114 surat di Menu Utama: pilih syaikh, server cadangan otomatis, cari surat/juz/halaman (gaya: `css/murottal.css`) |
+| 18 | `18-murottal.js` | **Bar Murottal** 114 surat di Menu Utama: pilih syaikh, server cadangan otomatis, cari surat/juz/halaman, mulai dari awal surat/juz/halaman atau ayat tertentu (gaya: `css/murottal.css`) |
+| 19 | `19-update-notice.js` | **Notifikasi pembaruan** saat aplikasi dibuka (membaca `version.json`; gaya: `css/update-notice.css`) |
 
 Tiap berkas diawali komentar berisi **tugas** dan **daftar fungsi** di dalamnya.
 
