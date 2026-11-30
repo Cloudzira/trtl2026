@@ -1,0 +1,37 @@
+/* =====================================================================
+   TartiliKu - Avatar / Foto Profil (dari akun Google)
+   Berkas : css/avatar.css  (dimuat setelah css/styles.css)
+   Tugas  : Gaya lingkaran avatar di kartu sapaan dan di daftar pengguna.
+            Kalau foto tidak ada / gagal dimuat, yang tampil huruf awal nama.
+   ===================================================================== */
+.ava {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+    color: #fff;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    background: var(--accent-gradient);
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.28);
+    user-select: none;
+    vertical-align: middle;
+}
+.ava-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--bg-panel-solid, var(--bg-main));
+}
+/* Kartu sapaan di Menu Utama: foto mengisi lingkaran avatar (cincin putus-putus tetap di luar) */
+.hero-avatar .ava-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.hero-avatar { overflow: visible; }
+/* Baris pengguna di daftar: nama tetap bisa dipotong dengan titik-titik */
+.ava + * { min-width: 0; }

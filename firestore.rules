@@ -18,6 +18,12 @@ service cloud.firestore {
              request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
+    // Foto profil: hanya alamat foto akun Google (https://*.googleusercontent.com/...)
+    function validPhoto(v) {
+      return v is string && v.size() <= 600 &&
+             v.matches('https://[a-z0-9-]+\\.googleusercontent\\.com/.*');
+    }
+
     function myDocPath() {
       return /databases/$(database)/documents/users/$(request.auth.uid);
     }
@@ -76,7 +82,8 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == userId && (
         (
           request.resource.data.keys().hasOnly(['name', 'email', 'role', 'classCode',
-            'teacherClassName', 'isMasterApproved', 'isTeacherApproved', 'createdAt', 'bookmarks']) &&
+            'teacherClassName', 'isMasterApproved', 'isTeacherApproved', 'createdAt', 'bookmarks', 'photoURL']) &&
+          (!('photoURL' in request.resource.data) || validPhoto(request.resource.data.photoURL)) &&
           request.resource.data.role in ['Siswa', 'Guru'] &&
           request.resource.data.isMasterApproved == false &&
           request.resource.data.isTeacherApproved == (request.resource.data.role == 'Guru') &&
@@ -88,9 +95,10 @@ service cloud.firestore {
       );
 
       allow update: if signedIn() && (
-        // Pemilik: hanya boleh mengubah halaman tersimpan (bookmarks)
+        // Pemilik: hanya boleh mengubah halaman tersimpan (bookmarks) dan foto profil Google (photoURL)
         (request.auth.uid == userId &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookmarks'])) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookmarks', 'photoURL']) &&
+          (!('photoURL' in request.resource.data) || validPhoto(request.resource.data.photoURL))) ||
         // Admin: hanya menyetujui akun
         (isAdmin() &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isMasterApproved'])) ||

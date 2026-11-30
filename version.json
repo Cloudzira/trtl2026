@@ -1,11 +1,10 @@
 {
-  "version": "2026.11.30.2",
+  "version": "2026.11.30.3",
   "date": "30 November 2026",
-  "title": "Murottal: Mulai dari Juz, Halaman & Ayat",
+  "title": "Foto Profil Google",
   "notes": [
-    "Murottal bisa dimulai dari awal surat, awal juz, awal halaman, atau ayat tertentu",
-    "Memakai audio per ayat dari 27 syaikh pilihan (ada label \"Per ayat\" di daftar syaikh)",
-    "Bilah geser menunjukkan posisi ayat, bisa lompat ke ayat lain",
-    "Server cadangan otomatis juga berlaku untuk audio per ayat"
+    "Foto profil sekarang sama dengan akun Google yang dipakai masuk",
+    "Foto tampil di kartu sapaan Menu Utama",
+    "Foto juga tampil di daftar pengguna, daftar guru, dan anggota kelas / siswa"
   ]
 }

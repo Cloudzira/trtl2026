@@ -87,7 +87,7 @@ try {
                     if (isGoogleUser && user.email !== 'awanproject70@gmail.com') {
                         window.currentUserProfile = null;
                         window.__instantShown = false;
-                        window.__pendingGoogleUser = { uid: user.uid, email: user.email, name: user.displayName || '' };
+                        window.__pendingGoogleUser = { uid: user.uid, email: user.email, name: user.displayName || '', photoURL: user.photoURL || '' };
                         hideAllScreens();
                         const gcScreen = document.getElementById('google-complete-screen');
                         const gcEmail = document.getElementById('gcEmail');
@@ -108,6 +108,19 @@ try {
                 }
 
                 const profile = window.currentUserProfile;
+
+                // Foto profil = foto akun Google yang dipakai login. Disimpan juga di dokumen
+                // pengguna supaya terlihat di daftar pengguna / anggota kelas (hanya kalau berubah).
+                const gProv = (user.providerData || []).find((p) => p.providerId === 'google.com');
+                const gPhoto = (gProv && gProv.photoURL) || user.photoURL || '';
+                if (gPhoto) {
+                    if (profile.photoURL !== gPhoto) {
+                        profile.photoURL = gPhoto;
+                        if (userSnap.exists()) {
+                            updateDoc(userDocRef, { photoURL: gPhoto }).catch((e) => console.log('Sinkron foto profil dilewati:', e));
+                        }
+                    }
+                }
                 if (typeof window.loadBookmarksForUser === 'function') {
                     window.loadBookmarksForUser(user.uid, profile.role);
                 }
@@ -167,6 +180,7 @@ try {
                         savedAt: Date.now(),
                         profile: {
                             name: profile.name || '',
+                            photoURL: profile.photoURL || '',
                             role: profile.role,
                             classCode: profile.classCode || '',
                             teacherClassName: profile.teacherClassName || '',

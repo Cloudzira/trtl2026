@@ -9,7 +9,7 @@
             closeAboutModal, getCurrentThemeId, applyTheme,
             updateThemeColorMeta, renderThemePicker, openThemePicker,
             closeThemePicker, selectTheme, updateThemeToggleIcon, showToast,
-            toggleNotifModal
+            toggleNotifModal, avatarHtml, setAvatarEl (foto profil Google)
    ===================================================================== */
 
 // ===== SERVICE WORKER (offline) =====
@@ -240,3 +240,54 @@ function toggleNotifModal(show) {
     if (show) el.classList.add('active');
     else el.classList.remove('active');
 }
+
+
+// ===== AVATAR / FOTO PROFIL (dari akun Google) =====
+// Foto diambil dari akun Google yang dipakai login, disimpan di dokumen pengguna
+// (field photoURL) supaya terlihat juga di daftar pengguna / anggota kelas.
+// Kalau foto tidak ada atau gagal dimuat, yang tampil huruf awal nama.
+function avatarSafeUrl(url, px) {
+    url = String(url || '');
+    // Hanya foto dari Google (https://*.googleusercontent.com)
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(url)) return '';
+    px = px || 96;
+    return /=s\d+(-c)?$/i.test(url) ? url.replace(/=s\d+(-c)?$/i, '=s' + px + '-c') : url;
+}
+function avatarInitial(name) {
+    const c = String(name || '').trim().charAt(0);
+    return c ? c.toUpperCase() : '👤';
+}
+function avatarEscape(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+// HTML avatar kecil untuk daftar (size = piksel)
+function avatarHtml(photoURL, name, size) {
+    size = size || 38;
+    const src = avatarSafeUrl(photoURL, Math.min(256, size * 2));
+    const img = src
+        ? '<img class="ava-img" src="' + avatarEscape(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+        : '';
+    return '<span class="ava" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.44) + 'px;" aria-hidden="true">' +
+        avatarEscape(avatarInitial(name)) + img + '</span>';
+}
+// Mengisi elemen avatar yang sudah ada (mis. lingkaran di kartu sapaan)
+function setAvatarEl(el, photoURL, name) {
+    if (!el) return;
+    const src = avatarSafeUrl(photoURL, 160);
+    const key = src + '|' + avatarInitial(name);
+    if (el.__avKey === key) return;
+    el.__avKey = key;
+    el.textContent = avatarInitial(name);
+    if (src) {
+        const img = new Image();
+        img.className = 'ava-img';
+        img.alt = '';
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => img.remove();
+        img.src = src;
+        el.appendChild(img);
+    }
+}
+window.avatarHtml = avatarHtml;
+window.setAvatarEl = setAvatarEl;

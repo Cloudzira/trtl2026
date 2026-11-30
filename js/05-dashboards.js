@@ -28,10 +28,7 @@ async function updateUserGreeting() {
 
     // Avatar inisial + salam sesuai waktu
     const avatarEl = document.getElementById('userAvatar');
-    if (avatarEl) {
-        const firstChar = String(profile.name || '').trim().charAt(0);
-        avatarEl.innerText = firstChar ? firstChar.toUpperCase() : '👤';
-    }
+    if (avatarEl) setAvatarEl(avatarEl, profile.photoURL, profile.name);   // foto akun Google (atau huruf awal)
     const motivEl = document.getElementById('userMotivationText');
     if (motivEl) {
         const hour = new Date().getHours();
@@ -192,8 +189,9 @@ async function loadMasterPendingUsers() {
             const userId = docSnap.id;
 
             let item = document.createElement('div');
-            item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; gap: 8px;";
+            item.style.cssText = "display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; gap: 8px;";
             item.innerHTML = `
+                        ${avatarHtml(data.photoURL, data.name, 40)}
                         <div style="flex: 1; min-width: 0;">
                             <div style="font-weight: 700; font-size: 13px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${riwayatEsc(data.name)} <span class="badge-role" style="margin-left: 6px;">${riwayatEsc(data.role)}</span></div>
                             <div style="font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Email: ${riwayatEsc(data.email)}</div>
@@ -313,6 +311,7 @@ function renderAdminUsers() {
                 (u.isTeacherApproved ? '' : ' · <b style="color:#f59e0b;">menunggu guru</b>');
         }
         row.innerHTML = `
+            ${avatarHtml(u.photoURL, u.name, 40)}
             <div class="au-main">
                 <div class="au-name">${riwayatEsc(u.name || '-')}</div>
                 <div class="au-sub">${riwayatEsc(u.email || '-')}</div>
@@ -425,9 +424,10 @@ async function loadTeacherPendingStudents() {
             const userId = docSnap.id;
 
             let item = document.createElement('div');
-            item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px;";
+            item.style.cssText = "display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px;";
             item.innerHTML = `
-                        <div>
+                        ${avatarHtml(data.photoURL, data.name, 40)}
+                        <div style="flex: 1; min-width: 0;">
                             <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">${riwayatEsc(data.name)}</div>
                             <div style="font-size: 11px; color: var(--text-muted);">Email: ${riwayatEsc(data.email)}</div>
                         </div>
@@ -516,10 +516,11 @@ async function loadClassMembersList() {
                 const tData = docSnap.data();
                 const tId = docSnap.id;
                 let item = document.createElement('div');
-                item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(var(--accent-rgb), 0.1); border: 1px solid var(--accent-solid); border-radius: 12px;";
+                item.style.cssText = "display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; background: rgba(var(--accent-rgb), 0.1); border: 1px solid var(--accent-solid); border-radius: 12px;";
                 item.innerHTML = `
-                            <div>
-                                <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">👨‍🏫 ${riwayatEsc(tData.name)} <span class="badge-role" style="margin-left: 6px;">Guru Pengampu</span></div>
+                            ${avatarHtml(tData.photoURL, tData.name, 42)}
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">${riwayatEsc(tData.name)} <span class="badge-role" style="margin-left: 6px;">Guru Pengampu</span></div>
                                 <div style="font-size: 11px; color: var(--text-muted);">Email: ${riwayatEsc(tData.email)}</div>
                             </div>
                         `;
@@ -539,10 +540,11 @@ async function loadClassMembersList() {
             const sData = docSnap.data();
             const sId = docSnap.id;
             let item = document.createElement('div');
-            item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px;";
+            item.style.cssText = "display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px;";
             item.innerHTML = `
-                        <div>
-                            <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">👤 ${riwayatEsc(sData.name)}</div>
+                        ${avatarHtml(sData.photoURL, sData.name, 40)}
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">${riwayatEsc(sData.name)}</div>
                             <div style="font-size: 11px; color: var(--text-muted);">Email: ${riwayatEsc(sData.email)}</div>
                         </div>
                         <div style="display:flex; gap:6px; align-items:center;">

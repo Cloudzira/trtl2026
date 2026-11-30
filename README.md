@@ -75,3 +75,11 @@ Tiap berkas diawali komentar berisi **tugas** dan **daftar fungsi** di dalamnya.
 * Setiap kali isi berkas aplikasi berubah dan ingin langsung dipakai semua pengguna, naikkan `VERSION` di `sw.js`.
 * Urutan aturan di `css/styles.css` ikut menentukan tampilan (aturan bawah menimpa aturan atas). Jangan memindahkan blok CSS tanpa menguji tampilannya.
 * Pengaturan gaya penulisan ada di `.editorconfig` (indentasi 4 spasi, UTF-8, LF).
+
+## Foto profil (avatar)
+
+- Foto = foto akun Google yang dipakai login. Disalin ke field `photoURL` di dokumen `users/{uid}` saat login (hanya jika berubah), sehingga terlihat di daftar pengguna, guru, dan anggota kelas.
+- Fungsi bantu ada di `js/02-app-shell.js` (`avatarHtml`, `setAvatarEl`), gaya di `css/avatar.css`.
+- Hanya alamat `https://*.googleusercontent.com/` yang dipakai. Kalau foto tidak ada/gagal dimuat, tampil huruf awal nama.
+- **Wajib:** publikasikan `firestore.rules` terbaru (mengizinkan pemilik akun memperbarui `photoURL`). Tanpa itu, foto sendiri tetap tampil, tetapi tidak muncul di daftar orang lain.
+- Pengguna lama baru punya foto di daftar setelah login sekali lagi.
