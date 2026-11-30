@@ -1,0 +1,344 @@
+/* =====================================================================
+   TartiliKu - Tampilan Bar Murottal
+   Berkas : css/murottal.css  (dimuat setelah css/styles.css)
+   Tugas  : Gaya bar murottal di Menu Utama + lembar "Pilih Syaikh".
+            Semua warna memakai variabel tema (--bg-panel, --accent-*,
+            --text-main, dst.), jadi otomatis ikut ke-8 tema aplikasi.
+   ===================================================================== */
+
+.mp-bar {
+    --mp-r: 18px;
+    width: 100%;
+    min-height: 66px;
+    position: relative;
+    background: var(--bg-panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--mp-r);
+    box-shadow: var(--shadow);
+    color: var(--text-main);
+    overflow: hidden;
+    text-align: left;
+}
+.mp-bar * { box-sizing: border-box; }
+.mp-bar button { font-family: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+body.future-theme .mp-bar { box-shadow: var(--shadow), 0 0 22px rgba(var(--accent-rgb), 0.18); }
+html.lite-fx .mp-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-panel-solid, var(--bg-main)); }
+
+/* ----- baris utama ----- */
+.mp-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px 10px 12px;
+}
+.mp-play {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: #fff;
+    background: var(--accent-gradient);
+    box-shadow: 0 6px 16px -6px rgba(var(--accent-rgb), 0.7);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.mp-play svg { width: 22px; height: 22px; }
+.mp-play:active { transform: scale(0.94); }
+.mp-bar.is-playing .mp-play { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18), 0 6px 18px -6px rgba(var(--accent-rgb), 0.8); }
+.mp-spin {
+    width: 20px; height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: mpSpin .8s linear infinite;
+}
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+
+.mp-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: none;
+    background: none;
+    padding: 2px 4px;
+    text-align: left;
+    cursor: pointer;
+}
+.mp-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.mp-tag { white-space: nowrap; }
+.mp-tag .mp-ar { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 16px; line-height: 1; padding-left: 8px; }
+.mp-tag::before {
+    content: "";
+    width: 14px; height: 3px; border-radius: 3px;
+    background: var(--accent-gradient);
+    flex-shrink: 0;
+}
+.mp-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.25;
+}
+.mp-title b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-ar, .mp-title .mp-ar {
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+    font-weight: 700;
+    color: var(--accent-solid);
+    font-size: 17px;
+    flex: 0 0 auto;
+}
+.mp-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mp-icon {
+    flex: 0 0 auto;
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    display: grid; place-items: center;
+    cursor: pointer;
+    color: var(--text-main);
+    transition: background .2s ease, transform .2s ease;
+}
+.mp-icon svg { width: 17px; height: 17px; }
+.mp-icon:hover { background: rgba(var(--accent-rgb), 0.16); }
+.mp-icon:active { transform: scale(0.92); }
+.mp-chev svg { transition: transform .3s ease; }
+.mp-bar.open .mp-chev svg { transform: rotate(180deg); }
+
+/* garis kemajuan mini di dasar bar */
+.mp-mini { height: 3px; background: rgba(var(--accent-rgb), 0.14); }
+.mp-mini i { display: block; height: 100%; width: 0; background: var(--accent-gradient); transition: width .25s linear; }
+
+/* ----- panel yang membuka ke bawah ----- */
+.mp-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mp-bar.open .mp-panel { grid-template-rows: 1fr; }
+.mp-panel-in {
+    overflow: hidden;
+    min-height: 0;
+    visibility: hidden;
+    transition: visibility 0s linear .35s;
+    padding: 0 12px;
+}
+.mp-bar.open .mp-panel-in { visibility: visible; transition-delay: 0s; padding: 12px 12px 14px; }
+
+/* tombol pilih syaikh */
+.mp-reciter {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .2s ease, background .2s ease;
+}
+.mp-reciter:hover { border-color: rgba(var(--accent-rgb), 0.5); }
+.mp-rc-ico {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(var(--accent-rgb), 0.16);
+    color: var(--accent-solid);
+    display: grid; place-items: center; flex: 0 0 auto;
+}
+.mp-rc-ico svg { width: 17px; height: 17px; }
+.mp-rc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mp-rc-txt small { font-size: 10.5px; color: var(--text-muted); }
+.mp-rc-txt b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-rc-act {
+    font-size: 11.5px; font-weight: 800; color: #fff; padding: 6px 12px; border-radius: 999px;
+    background: var(--accent-gradient); flex: 0 0 auto;
+}
+
+/* geser posisi */
+.mp-seek { display: flex; align-items: center; gap: 10px; margin: 12px 2px 4px; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mp-seek span { min-width: 34px; }
+.mp-seek span:last-child { text-align: right; }
+.mp-seek input[type=range] {
+    flex: 1; min-width: 0; height: 22px; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; margin: 0;
+}
+.mp-seek input[type=range]::-webkit-slider-runnable-track {
+    height: 5px; border-radius: 5px;
+    background: linear-gradient(to right, var(--accent-solid) var(--p, 0%), rgba(var(--accent-rgb), 0.2) var(--p, 0%));
+}
+.mp-seek input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; margin-top: -5.5px;
+    background: #fff; border: 3px solid var(--accent-solid); box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+.mp-seek input[type=range]::-moz-range-track { height: 5px; border-radius: 5px; background: rgba(var(--accent-rgb), 0.2); }
+.mp-seek input[type=range]::-moz-range-progress { height: 5px; border-radius: 5px; background: var(--accent-solid); }
+.mp-seek input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--accent-solid); }
+
+/* ulang / kecepatan / timer */
+.mp-opts { display: flex; gap: 8px; margin: 6px 0 12px; }
+.mp-chip {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; border-radius: 999px; border: 1px solid var(--border-color);
+    background: var(--input-bg); font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.mp-chip svg { width: 15px; height: 15px; }
+.mp-chip.on { background: rgba(var(--accent-rgb), 0.18); border-color: rgba(var(--accent-rgb), 0.55); color: var(--accent-solid); }
+
+/* pencarian */
+.mp-modes { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border-color); margin-bottom: 8px; }
+.mp-modes button {
+    flex: 1; height: 30px; border: none; border-radius: 9px; background: none; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; color: var(--text-muted); transition: background .2s ease, color .2s ease;
+}
+.mp-modes button.on { background: var(--accent-gradient); color: #fff; box-shadow: 0 4px 10px -4px rgba(var(--accent-rgb), 0.6); }
+.mp-input {
+    display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px;
+    border-radius: 12px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-muted);
+}
+.mp-input:focus-within { border-color: rgba(var(--accent-rgb), 0.6); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14); }
+.mp-input svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.mp-input input {
+    flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--text-main);
+    font: inherit; font-size: 16px; padding: 0; -webkit-appearance: none; appearance: none;
+}
+.mp-input input::-webkit-search-cancel-button { display: none; }
+.mp-input input::placeholder { color: var(--text-muted); opacity: .8; font-size: 14px; }
+.mp-input button { border: none; background: none; width: 24px; height: 24px; padding: 0; cursor: pointer; color: var(--text-muted); display: grid; place-items: center; }
+.mp-input button[hidden] { display: none; }
+.mp-input button svg { width: 15px; height: 15px; }
+
+.mp-note { font-size: 11.5px; color: var(--text-muted); margin: 8px 2px 6px; min-height: 14px; }
+.mp-link { border: none; background: none; padding: 0 0 0 4px; font-size: 11.5px; font-weight: 800; color: var(--accent-solid); text-decoration: underline; cursor: pointer; }
+
+/* daftar surat */
+.mp-list {
+    position: relative;
+    max-height: 300px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -4px;
+    padding: 0 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--accent-rgb), 0.45) transparent;
+}
+.mp-list::-webkit-scrollbar { width: 5px; }
+.mp-list::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.4); border-radius: 5px; }
+.mp-item {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 4px;
+    border: 1px solid transparent; border-radius: 13px; background: none; cursor: pointer; text-align: left;
+    transition: background .15s ease, border-color .15s ease;
+}
+.mp-item:hover { background: rgba(var(--accent-rgb), 0.09); }
+.mp-item.active { background: rgba(var(--accent-rgb), 0.16); border-color: rgba(var(--accent-rgb), 0.5); }
+.mp-num { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; position: relative; }
+.mp-num::before {
+    content: ""; position: absolute; inset: 3px; transform: rotate(45deg); border-radius: 8px;
+    border: 1.5px solid rgba(var(--accent-rgb), 0.5); background: rgba(var(--accent-rgb), 0.08);
+}
+.mp-item.active .mp-num::before { background: var(--accent-gradient); border-color: transparent; }
+.mp-num i { position: relative; font-style: normal; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mp-item.active .mp-num i { color: #fff; }
+.mp-it { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mp-it b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-it small { font-size: 11px; color: var(--text-muted); }
+.mp-item > .mp-ar { font-size: 19px; }
+.mp-empty { padding: 22px 12px; text-align: center; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+/* kisi pilih juz */
+.mp-juzgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding-bottom: 4px; }
+.mp-juzgrid button {
+    height: 38px; border-radius: 11px; border: 1px solid var(--border-color); background: var(--input-bg);
+    font-size: 13px; font-weight: 800; cursor: pointer; transition: background .15s ease, border-color .15s ease;
+}
+.mp-juzgrid button:hover { background: rgba(var(--accent-rgb), 0.18); border-color: rgba(var(--accent-rgb), 0.5); }
+
+/* indikator suara (equalizer) di surat yang sedang diputar */
+.mp-eq { display: none; align-items: flex-end; gap: 2px; height: 14px; flex: 0 0 auto; }
+.mp-eq u { width: 3px; height: 100%; border-radius: 2px; background: var(--accent-solid); transform-origin: bottom; animation: mpEq 1s ease-in-out infinite; }
+.mp-eq u:nth-child(2) { animation-delay: .2s; }
+.mp-eq u:nth-child(3) { animation-delay: .4s; }
+.mp-bar.is-playing .mp-item.active .mp-eq { display: flex; }
+@keyframes mpEq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+/* ----- lembar pilih syaikh ----- */
+.mp-sheet {
+    position: fixed; inset: 0; z-index: 9000;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.mp-sheet.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.mp-sheet-box {
+    width: 100%; max-width: 560px; max-height: 86vh; max-height: 86dvh;
+    display: flex; flex-direction: column;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-panel-solid, var(--bg-main));
+    color: var(--text-main);
+    border: 1px solid var(--border-color); border-bottom: none;
+    border-radius: 22px 22px 0 0;
+    box-shadow: var(--shadow);
+    transform: translateY(40px); transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mp-sheet.open .mp-sheet-box { transform: translateY(0); }
+@media (min-width: 640px) {
+    .mp-sheet { align-items: center; }
+    .mp-sheet-box { border-radius: 22px; border-bottom: 1px solid var(--border-color); max-height: 80vh; }
+}
+.mp-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.mp-sheet-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.mp-sheet-list { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; flex: 1; min-height: 120px; margin-right: -4px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb), 0.45) transparent; }
+.mp-grp { position: sticky; top: 0; z-index: 1; padding: 8px 4px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-panel-solid, var(--bg-main)); }
+.mp-rec {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin-bottom: 4px;
+    border: 1px solid transparent; border-radius: 13px; background: none; cursor: pointer; text-align: left; color: inherit; font-family: inherit;
+    transition: background .15s ease, border-color .15s ease;
+}
+.mp-rec:hover { background: rgba(var(--accent-rgb), 0.09); }
+.mp-rec.active { background: rgba(var(--accent-rgb), 0.16); border-color: rgba(var(--accent-rgb), 0.5); }
+.mp-rec-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: 0 0 auto; background: rgba(var(--accent-rgb), 0.14); color: var(--accent-solid); }
+.mp-rec-ico svg { width: 17px; height: 17px; }
+.mp-rec-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mp-rec-t b { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-rec-t small { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-rec-t small[lang="ar"] { font-family: 'Amiri', serif; font-size: 13px; }
+.mp-rec-bk { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--text-muted); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-color); }
+.mp-rec-ck { flex: 0 0 auto; color: var(--accent-solid); font-weight: 800; }
+
+@media (max-width: 380px) {
+    .mp-top { gap: 6px; padding: 9px 8px 9px 10px; }
+    .mp-icon { width: 32px; height: 32px; border-radius: 10px; }
+    .mp-title { font-size: 14px; }
+    .mp-juzgrid { grid-template-columns: repeat(5, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mp-eq u, .mp-spin { animation: none; }
+    .mp-panel, .mp-panel-in, .mp-sheet, .mp-sheet-box, .mp-chev svg { transition: none; }
+}

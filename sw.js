@@ -7,7 +7,7 @@
    TIDAK menyentuh: Firestore, Firebase Auth, upload setoran (Apps Script),
    gambar halaman (sudah di-cache oleh app.js), dan permintaan selain GET.
    ===================================================================== */
-const VERSION = 'v7';                       // naikkan angka ini kalau ingin memaksa cache aplikasi dibuat ulang
+const VERSION = 'v8';                       // naikkan angka ini kalau ingin memaksa cache aplikasi dibuat ulang
 const SHELL_CACHE = `tartili-shell-${VERSION}`;
 const EXT_CACHE = `tartili-ext-${VERSION}`;
 const MEDIA_CACHE = 'tartili-media-v1';     // sampul + audio (dibiarkan tetap supaya unduhan offline tidak hilang)
@@ -18,6 +18,7 @@ const KEEP = [SHELL_CACHE, EXT_CACHE, MEDIA_CACHE, PAGE_IMAGE_CACHE, OFFLINE_IMA
 const SHELL_FILES = [
   './',
   'css/styles.css',
+  'css/murottal.css',
   'js/init-viewport-height.js',
   'js/init-theme-registry.js',
   'js/init-splash.js',
@@ -39,6 +40,7 @@ const SHELL_FILES = [
   'js/15-offline-manager.js',
   'js/16-fullscreen.js',
   'js/17-instant-start.js',
+  'js/18-murottal.js',
   'js/belajar.js',
   'js/bintang.js',
   'data/tartili1.js',

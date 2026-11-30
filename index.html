@@ -21,6 +21,8 @@
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
     <link rel="preconnect" href="https://res.cloudinary.com">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.islamic.network">
+    <link rel="dns-prefetch" href="https://mp3quran.net">
     <link rel="preconnect" href="https://esm.sh" crossorigin>
     <link rel="modulepreload" href="https://esm.sh/firebase@10.8.0/app">
     <link rel="modulepreload" href="https://esm.sh/firebase@10.8.0/auth?deps=@firebase/app@0.9.27">
@@ -39,6 +41,7 @@
          2. PENGATURAN TAMPILAN (CSS / GLASS MORPHISM)
          ========================================== -->
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/murottal.css">
 </head>
 <body class="future-theme is-dark">
 
@@ -454,7 +457,8 @@
                 </div>
             </div>
 
-            <div class="menu-section-title">DALAM PENGEMBANGAN KURNIAPEDIA</div>
+            <!-- Bar Murottal Al-Qur'an (diisi oleh js/18-murottal.js, gaya di css/murottal.css) -->
+            <div id="murottalBar" class="mp-bar" role="region" aria-label="Murottal Al-Qur'an"></div>
 
             <div class="grid-jilid">
                 <button class="btn-cover" id="cover-btn-0" onclick="openJilid(1, 'a')" onmouseenter="selectedMenuCoverIndex=0; updateMenuCoverFocus();"><img src="https://res.cloudinary.com/ycfss0no/image/upload/f_webp,q_auto,w_400/cover1.jpg" alt="Tartili jilid 1" decoding="async"></button>
@@ -653,6 +657,7 @@
     <script src="js/15-offline-manager.js"></script>
     <script src="js/16-fullscreen.js"></script>
     <script src="js/17-instant-start.js"></script>
+    <script src="js/18-murottal.js"></script>
 
     <!-- Fitur tambahan (memakai fungsi dari berkas di atas, jadi harus dimuat sesudahnya) -->
     <script src="js/belajar.js"></script>

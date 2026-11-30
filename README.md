@@ -22,7 +22,7 @@ trtl2026-main/
 └── js/
     ├── init-*.js           Skrip kecil yang harus jalan paling awal (tinggi layar, tema, splash)
     ├── firebase-auth.js    Firebase: login, status pengguna, notifikasi realtime (modul ES)
-    ├── 01-config.js … 17-instant-start.js   Logika aplikasi, DIMUAT BERURUTAN (lihat bawah)
+    ├── 01-config.js … 18-murottal.js   Logika aplikasi, DIMUAT BERURUTAN (lihat bawah)
     ├── belajar.js          Fitur belajar tambahan: tandai blok, talaqqi, laporan, tebak bunyi
     └── bintang.js          Bintang & Peta Perjalanan
 ```
@@ -51,6 +51,7 @@ tidak boleh ditukar. Urutan yang sama tertulis di bagian bawah `index.html`.
 | 15 | `15-offline-manager.js` | Simpan jilid untuk offline |
 | 16 | `16-fullscreen.js` | Layar penuh |
 | 17 | `17-instant-start.js` | **Boot**: langsung tampilkan menu dari salinan profil lokal |
+| 18 | `18-murottal.js` | **Bar Murottal** 114 surat di Menu Utama: pilih syaikh, server cadangan otomatis, cari surat/juz/halaman (gaya: `css/murottal.css`) |
 
 Tiap berkas diawali komentar berisi **tugas** dan **daftar fungsi** di dalamnya.
 
