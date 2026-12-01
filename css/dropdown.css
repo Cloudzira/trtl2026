@@ -1,0 +1,98 @@
+/* =====================================================================
+   TartiliKu - Dropdown (<select>) mengikuti tema
+   Berkas : css/dropdown.css  (dimuat TERAKHIR, setelah semua CSS lain)
+   Tugas  : Satu gaya untuk SEMUA dropdown: kotak tertutup, panah, dan daftar
+            pilihan. Warna latar daftar dibuat PADAT (tidak transparan) dan
+            dipilih per tema supaya teks selalu jelas terbaca.
+            Rasio kontras (WCAG): teks/latar >= 9:1, pilihan terpilih >= 7:1,
+            panah >= 3,7:1, garis tepi >= 3:1.
+   Tema baru: tambahkan satu blok "body.nama-tema" di bawah, isi 8 variabel --dd-*.
+   ===================================================================== */
+
+/* ---------- Warna per tema ---------- */
+body.future-theme    { --dd-bg:#0a1428; --dd-text:#e6faff; --dd-list:#09101f; --dd-sel-bg:#00e5ff; --dd-sel-text:#04050d; --dd-arrow:#00e5ff; --dd-muted:#7f93b2; --dd-border:#1f6f86; --dd-hover:#12304a; }
+body.bluenight-theme { --dd-bg:#0f1b3d; --dd-text:#e6efff; --dd-list:#0b1530; --dd-sel-bg:#60a5fa; --dd-sel-text:#06112b; --dd-arrow:#60a5fa; --dd-muted:#8da2c8; --dd-border:#4a74c4; --dd-hover:#1b2f63; }
+body.emerald-theme   { --dd-bg:#0a2219; --dd-text:#e6fff5; --dd-list:#07190f; --dd-sel-bg:#34d399; --dd-sel-text:#03120d; --dd-arrow:#34d399; --dd-muted:#8fb8a8; --dd-border:#2a7a5c; --dd-hover:#12402f; }
+body.dark-theme      { --dd-bg:#111d35; --dd-text:#f0fdfa; --dd-list:#0b1426; --dd-sel-bg:#22d3ee; --dd-sel-text:#020617; --dd-arrow:#22d3ee; --dd-muted:#94a3b8; --dd-border:#3a8594; --dd-hover:#1b3350; }
+body.aesthetic-theme { --dd-bg:#fff4f0; --dd-text:#4a3a3f; --dd-list:#fffcf9; --dd-sel-bg:#f1cfda; --dd-sel-text:#3a2a2f; --dd-arrow:#a8456b; --dd-muted:#7d6b70; --dd-border:#b07888; --dd-hover:#fbe3ea; }
+body.lavender-theme  { --dd-bg:#f5f3ff; --dd-text:#2e2766; --dd-list:#ffffff; --dd-sel-bg:#ddd6fe; --dd-sel-text:#2e2766; --dd-arrow:#6d3fe0; --dd-muted:#6b6499; --dd-border:#8f7bd6; --dd-hover:#ece8ff; }
+body.kids-theme      { --dd-bg:#fff4d6; --dd-text:#2d2a6e; --dd-list:#fffcf2; --dd-sel-bg:#ffd9a0; --dd-sel-text:#2d2a6e; --dd-arrow:#c2410c; --dd-muted:#6e6490; --dd-border:#b87a10; --dd-hover:#ffe9b8; }
+body.light-theme     { --dd-bg:#faf5ff; --dd-text:#3b0764; --dd-list:#ffffff; --dd-sel-bg:#f5d0fe; --dd-sel-text:#3b0764; --dd-arrow:#a21caf; --dd-muted:#76508a; --dd-border:#a96ac8; --dd-hover:#f3e4fb; }
+
+/* Cadangan kalau tema belum punya variabel di atas: pakai warna tema yang ada */
+body {
+    --dd-bg: var(--bg-main);
+    --dd-text: var(--text-main);
+    --dd-list: var(--bg-main);
+    --dd-arrow: var(--accent-solid);
+}
+
+/* ---------- Kotak dropdown (tertutup) ---------- */
+select,
+.login-card select,
+.shortcut-panel select,
+.shortcut-row select,
+.mp-field select,
+#menu-screen .shortcut-panel select,
+#read-screen .shortcut-panel select,
+#bookmarks-screen .shortcut-panel select,
+#menu-screen .shortcut-row select,
+#read-screen .shortcut-row select,
+#bookmarks-screen .shortcut-row select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-color: var(--dd-bg) !important;
+    color: var(--dd-text) !important;
+    -webkit-text-fill-color: var(--dd-text);
+    border: 1px solid var(--dd-border, var(--border-color)) !important;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--dd-arrow) 50%),
+        linear-gradient(135deg, var(--dd-arrow) 50%, transparent 50%) !important;
+    background-position: calc(100% - 15px) 50%, calc(100% - 9px) 50% !important;
+    background-size: 6px 6px, 6px 6px !important;
+    background-repeat: no-repeat !important;
+    color-scheme: light;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+body.is-dark select { color-scheme: dark; }
+
+/* Ruang untuk panah agar teks tidak menimpa panah */
+select { padding-right: 28px; }
+.login-card select { padding-right: 38px; background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50% !important; }
+
+select:hover { border-color: var(--dd-arrow) !important; }
+select:focus,
+select:focus-visible {
+    outline: none !important;
+    border-color: var(--dd-arrow) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.28) !important;
+}
+select:disabled {
+    cursor: not-allowed;
+    opacity: 1 !important;
+    color: var(--dd-muted) !important;
+    -webkit-text-fill-color: var(--dd-muted);
+    border-style: dashed !important;
+}
+
+/* ---------- Daftar pilihan (popup) ---------- */
+select option,
+select optgroup,
+.login-card select option,
+.mp-field select option {
+    background-color: var(--dd-list) !important;
+    color: var(--dd-text) !important;
+    font-weight: 600;
+}
+select optgroup { color: var(--dd-muted) !important; font-weight: 800; }
+select option:disabled { color: var(--dd-muted) !important; }
+/* Pilihan yang sedang dipilih / disorot */
+select option:checked,
+select option:hover,
+select option:focus {
+    background: var(--dd-sel-bg) linear-gradient(var(--dd-sel-bg), var(--dd-sel-bg)) !important;
+    background-color: var(--dd-sel-bg) !important;
+    color: var(--dd-sel-text) !important;
+}

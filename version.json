@@ -1,11 +1,19 @@
 {
-  "version": "2026.12.01.1",
-  "audioVersion": { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, "7": 0 },
+  "version": "2026.12.01.2",
+  "audioVersion": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
   "date": "1 Desember 2026",
-  "title": "Audio Selalu Terbaru",
+  "title": "Layar Menyala & Dropdown Baru",
   "notes": [
-    "Suara yang diperbarui admin kini otomatis dipakai saat diputar, tanpa perlu mengunduh ulang",
-    "Perbaikan masuk dengan Google: kalau gagal, penyebabnya sekarang ditampilkan",
-    "Perbaikan penyimpanan offline agar selalu memakai berkas terbaru"
+    "Layar tidak lagi mati sendiri selama aplikasi terbuka",
+    "Semua dropdown kini mengikuti tema dengan warna teks yang lebih jelas",
+    "Suara yang diperbarui admin otomatis dipakai saat diputar"
   ]
 }
