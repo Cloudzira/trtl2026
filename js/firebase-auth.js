@@ -220,6 +220,11 @@ try {
 
             } catch (err) {
                 console.error("Gagal memuat profil pengguna:", err);
+                // Jangan diam: sebelumnya layar tetap di halaman masuk tanpa pesan apa pun.
+                // Tampilkan penyebabnya dan keluarkan sesi supaya pengguna bisa mencoba lagi.
+                const kode = (err && (err.code || err.message)) ? ` (${err.code || err.message})` : '';
+                try { sessionStorage.setItem('tartili_login_notice', 'Gagal memuat data akun' + kode + '. Periksa koneksi lalu coba masuk lagi.'); } catch (e) { /* abaikan */ }
+                try { await signOut(auth); } catch (e) { /* abaikan */ }
             }
         } else {
             window.currentUserProfile = null;

@@ -129,6 +129,7 @@ function openOfflineManager() {
     document.getElementById('offline-modal').classList.add('open');
     OFFLINE_JILID_LIST.forEach((j) => refreshOfflineRow(j));
     refreshOfflineStorage();
+    syncAudioVersions().then((changed) => { if (changed) OFFLINE_JILID_LIST.forEach((j) => refreshOfflineRow(j)); });
 }
 
 function closeOfflineManager() {
@@ -138,7 +139,7 @@ function closeOfflineManager() {
 
 async function downloadAudioToCache(cache, url) {
     if (await cache.match(url)) return;
-    const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    const res = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'reload' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     await cache.put(url, res);
 }
@@ -207,5 +208,41 @@ async function deleteJilidOffline(jilid) {
     refreshOfflineStorage();
     showToast('Data offline ' + getJilidFullLabel(jilid) + ' dihapus.');
 }
+
+// ===== PEMBARUAN SUARA DARI ADMIN =====
+// Membandingkan "audioVersion" di version.json (selalu diambil dari server) dengan nomor yang
+// tersimpan di perangkat. Kalau suara sebuah jilid sudah diganti, salinan lamanya dihapus dari
+// perangkat; suara baru diunduh saat diputar, atau lewat tombol "Lengkapi" di Simpan Offline.
+async function syncAudioVersions() {
+    if (!navigator.onLine || !window.caches) return false;
+    try {
+        const res = await fetch('version.json', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const remote = ((await res.json()) || {}).audioVersion || {};
+        let local = {};
+        try { local = JSON.parse(localStorage.getItem('tartili_audio_ver') || '{}') || {}; } catch (e) { local = {}; }
+        const changed = [];
+        OFFLINE_JILID_LIST.forEach((j) => {
+            const r = parseInt(remote[j], 10) || 0;
+            if (r !== (parseInt(local[j], 10) || 0)) { changed.push(j); local[j] = r; }
+        });
+        if (!changed.length) return false;
+        localStorage.setItem('tartili_audio_ver', JSON.stringify(local));
+        const mediaCache = await caches.open(MEDIA_CACHE_NAME);
+        let removed = 0;
+        for (const req of await mediaCache.keys()) {
+            const m = /\/video\/upload\/t(\d+)_h[^/?]*\.mp3(?:\?v=(\d+))?$/.exec(req.url);
+            if (!m) continue;
+            const j = parseInt(m[1], 10);
+            if (changed.indexOf(j) === -1) continue;
+            if ((parseInt(m[2], 10) || 0) !== (parseInt(local[j], 10) || 0)) { await mediaCache.delete(req); removed++; }
+        }
+        if (removed && typeof showToast === 'function') showToast('Ada pembaruan suara. Buka Simpan Offline, lalu tekan "Lengkapi" untuk mengunduh ulang.');
+        return removed > 0;
+    } catch (e) { return false; }
+}
+window.syncAudioVersions = syncAudioVersions;
+window.addEventListener('load', () => setTimeout(syncAudioVersions, 3000));
+window.addEventListener('online', () => syncAudioVersions());
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeOfflineManager(); closeInstallHelp(); } });

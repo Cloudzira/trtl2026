@@ -273,14 +273,57 @@ async function coverHandler(event) {
 
 // Audio: browser meminta potongan (Range). Cache API tidak otomatis melayani itu,
 // jadi file utuh disimpan lalu dipotong sesuai permintaan.
+// Setiap audio akan diputar, versi di server dicek dulu (permintaan HEAD yang ringan).
+// Kalau ukuran/tanggal berubah, audio baru diunduh, menggantikan yang lama, lalu diputar.
+// Kalau offline / server lambat (> 1,5 detik) / gagal, salinan di perangkat tetap dipakai.
+const AUDIO_CHECK_TTL = 60 * 1000;          // satu audio dicek paling sering sekali per menit
+const AUDIO_CHECK_TIMEOUT = 1500;
+const audioChecks = new Map();               // url -> { t, p }
+
+function fetchWithTimeout(url, opts, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, Object.assign({}, opts, { signal: ctrl.signal })).finally(() => clearTimeout(timer));
+}
+
+// Mengembalikan true kalau salinan di perangkat baru saja diganti dengan yang lebih baru
+async function refreshAudioIfNewer(cache, key, cached) {
+  try {
+    const head = await fetchWithTimeout(key, { method: 'HEAD', mode: 'cors', credentials: 'omit', cache: 'no-store' }, AUDIO_CHECK_TIMEOUT);
+    if (!head.ok) return false;
+    const diff = (h) => {
+      const a = head.headers.get(h), b = cached.headers.get(h);
+      return !!(a && b && a !== b);
+    };
+    if (!diff('content-length') && !diff('last-modified') && !diff('etag')) return false;
+    const net = await fetch(key, { mode: 'cors', credentials: 'omit', cache: 'reload' });
+    if (!net.ok) return false;
+    await cache.put(key, net);
+    return true;
+  } catch (e) { return false; }
+}
+
+function checkAudioFresh(cache, key, cached) {
+  const prev = audioChecks.get(key);
+  if (prev && Date.now() - prev.t < AUDIO_CHECK_TTL) return prev.p;
+  const p = refreshAudioIfNewer(cache, key, cached);
+  audioChecks.set(key, { t: Date.now(), p });
+  if (audioChecks.size > 500) audioChecks.delete(audioChecks.keys().next().value);
+  return p;
+}
+
 async function audioHandler(event) {
   const req = event.request;
   const cache = await caches.open(MEDIA_CACHE);
   const key = req.url;
   let res = await cache.match(key, { ignoreVary: true });
-  if (!res) {
+  if (res) {
+    // Ada salinan: pastikan masih yang terbaru. Hasilnya dibaca ulang dari cache
+    // (Response hanya bisa dibaca sekali, sedangkan browser mengirim beberapa permintaan Range).
+    if (await checkAudioFresh(cache, key, res)) res = await cache.match(key, { ignoreVary: true }) || res;
+  } else {
     try {
-      const net = await fetch(key, { mode: 'cors', credentials: 'omit' });
+      const net = await fetch(key, { mode: 'cors', credentials: 'omit', cache: 'reload' });
       if (!net.ok) return net;
       await cache.put(key, net.clone());
       res = net;

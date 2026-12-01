@@ -54,9 +54,17 @@ const normalizePageId = (page) => /^\d+$/.test(String(page)) ? String(page).padS
 // Kalau transformasi Cloudinary ditolak (404) tapi gambar asli ada, ingat
 // pilihan ini supaya tidak mencoba URL yang gagal lagi di kunjungan berikutnya.
 const isImageTransformDisabled = () => localStorage.getItem('tartili_img_transform_off') === '1';
+// Nomor versi suara per jilid (dari version.json -> "audioVersion"). Dinaikkan admin setiap
+// kali suara sebuah jilid diganti. Nomor ini ditempelkan di alamat suara (?v=N) sehingga
+// salinan lama di perangkat/CDN tidak dipakai lagi. Nomor 0 = tanpa tambahan (kompatibel).
+const getAudioVersion = (jilid) => {
+    try { return parseInt((JSON.parse(localStorage.getItem('tartili_audio_ver') || '{}') || {})[jilid], 10) || 0; }
+    catch (e) { return 0; }
+};
 const getPageAudioUrl = (jilid, page, soundFile) => {
     const soundId = String(soundFile).replace(/\.[^.]+$/, '');
-    return `${CLOUDINARY_BASE_URL}/video/upload/t${jilid}_h${page}_${soundId}.mp3`;
+    const v = getAudioVersion(jilid);
+    return `${CLOUDINARY_BASE_URL}/video/upload/t${jilid}_h${page}_${soundId}.mp3` + (v ? `?v=${v}` : '');
 };
 // ===== VARIABEL ZOOM & GESER HALAMAN =====
 let scale = 1, initialDistance = null;
