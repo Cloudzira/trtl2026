@@ -203,7 +203,7 @@ html.lite-fx .mp-bar { backdrop-filter: none; -webkit-backdrop-filter: none; bac
 .mp-chip {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     height: 34px; border-radius: 999px; border: 1px solid var(--border-color);
-    background: var(--input-bg); font-size: 12px; font-weight: 700; cursor: pointer;
+    background: var(--input-bg); color: var(--text-main); font-size: 12px; font-weight: 700; cursor: pointer;
     transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
 .mp-chip svg { width: 15px; height: 15px; }

@@ -61,7 +61,7 @@ function updateOnlineStatus(showMessage) {
 window.addEventListener('online', () => updateOnlineStatus(true));
 window.addEventListener('offline', () => updateOnlineStatus(true));
 
-const savedTheme = localStorage.getItem('tartili_theme') || window.TARTILI_DEFAULT_THEME || 'future-theme';
+const savedTheme = localStorage.getItem('tartili_theme') || window.TARTILI_DEFAULT_THEME || 'kids-theme';
 updateOnlineStatus(false);
 applyTheme(savedTheme, false);
 

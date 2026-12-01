@@ -1,7 +1,9 @@
 /* =====================================================================
-   TartiliKu - Dropdown (<select>) mengikuti tema
+   TartiliKu - Dropdown (<select>) & warna dasar kontrol mengikuti tema
    Berkas : css/dropdown.css  (dimuat TERAKHIR, setelah semua CSS lain)
-   Tugas  : Satu gaya untuk SEMUA dropdown: kotak tertutup, panah, dan daftar
+   Tugas  : (a) Warna teks dasar tombol/isian supaya tidak hitam di latar gelap.
+            (b) Popup dropdown bertema (dipakai js/21-custom-select.js).
+            (c) Satu gaya untuk SEMUA dropdown: kotak tertutup, panah, dan daftar
             pilihan. Warna latar daftar dibuat PADAT (tidak transparan) dan
             dipilih per tema supaya teks selalu jelas terbaca.
             Rasio kontras (WCAG): teks/latar >= 9:1, pilihan terpilih >= 7:1,
@@ -96,3 +98,63 @@ select option:focus {
     background-color: var(--dd-sel-bg) !important;
     color: var(--dd-sel-text) !important;
 }
+
+/* ---------- Warna teks dasar kontrol ----------
+   Tombol/isian yang tidak menentukan warna sendiri memakai warna bawaan browser
+   (hitam) dan jadi tak terbaca di tema gelap. Selektor elemen (kekhususan terendah)
+   hanya mengisi yang belum diatur; aturan kelas yang sudah ada tetap menang. */
+button, input, textarea { color: var(--text-main); }
+input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: .85; }
+
+/* ---------- Popup dropdown bertema (js/21-custom-select.js) ---------- */
+.cs-backdrop { position: fixed; inset: 0; z-index: 2147483000; background: transparent; }
+.cs-backdrop.cs-sheet-mode { background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.cs-pop {
+    position: fixed; z-index: 2147483001; display: flex; flex-direction: column;
+    background: var(--dd-list); color: var(--dd-text);
+    border: 1px solid var(--dd-border); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+    font-family: inherit; opacity: 0; transform: translateY(-6px) scale(.98);
+    transition: opacity .14s ease, transform .14s ease;
+}
+.cs-pop.cs-open { opacity: 1; transform: none; }
+.cs-pop.cs-up { transform-origin: bottom; }
+.cs-pop.cs-sheet {
+    left: 50% !important; right: auto !important; top: auto !important; bottom: 0 !important;
+    width: min(100%, 440px) !important; max-height: min(72vh, 520px) !important;
+    border-radius: 20px 20px 0 0; border-bottom: 0;
+    transform: translate(-50%, 24px);
+}
+.cs-pop.cs-sheet.cs-open { transform: translate(-50%, 0); }
+@media (max-height: 460px) { .cs-pop.cs-sheet { max-height: 92vh !important; } }
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 8px; }
+.cs-title { font-size: 14px; font-weight: 800; color: var(--dd-text); }
+.cs-close {
+    width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--dd-border);
+    background: var(--dd-bg); color: var(--dd-text); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.cs-search { margin: 4px 12px 8px; }
+.cs-search input {
+    width: 100%; height: 38px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 14px; outline: none;
+    background: var(--dd-bg); color: var(--dd-text); border: 1px solid var(--dd-border);
+}
+.cs-search input:focus { border-color: var(--dd-arrow); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25); }
+.cs-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px; -webkit-overflow-scrolling: touch; }
+.cs-group { padding: 8px 10px 4px; font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--dd-muted); }
+.cs-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 42px; padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    font-size: 14px; font-weight: 600; color: var(--dd-text); background: transparent;
+}
+.cs-item small { display: block; font-size: 11px; font-weight: 500; color: var(--dd-muted); }
+.cs-item.cs-hl { background: var(--dd-hover); }
+.cs-item.cs-sel { background: var(--dd-sel-bg); color: var(--dd-sel-text); font-weight: 800; }
+.cs-item.cs-sel small { color: var(--dd-sel-text); opacity: .8; }
+.cs-item.cs-dis { color: var(--dd-muted); cursor: not-allowed; opacity: .7; }
+.cs-tick { flex: 0 0 auto; width: 16px; height: 16px; opacity: 0; }
+.cs-item.cs-sel .cs-tick { opacity: 1; }
+.cs-empty { padding: 18px 12px; text-align: center; font-size: 13px; color: var(--dd-muted); }
+@media (prefers-reduced-motion: reduce) { .cs-pop { transition: none; } }
+.cs-pop, .cs-pop * { box-sizing: border-box; }
+.cs-list:focus, .cs-pop:focus { outline: none; }
+.cs-item { line-height: 1.3; }

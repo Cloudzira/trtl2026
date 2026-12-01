@@ -10,7 +10,7 @@
 
     <!-- Aplikasi bisa dipasang di layar utama HP (PWA) -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" id="metaThemeColor" content="#04050d">
+    <meta name="theme-color" id="metaThemeColor" content="#fff7e0">
     <script src="js/init-theme-registry.js"></script>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,8 +45,9 @@
     <link rel="stylesheet" href="css/update-notice.css">
     <link rel="stylesheet" href="css/avatar.css">
     <link rel="stylesheet" href="css/dropdown.css">
+    <link rel="stylesheet" href="css/settings-menu.css">
 </head>
-<body class="future-theme is-dark">
+<body class="kids-theme">
 
     <!-- ===== SPLASH / HALAMAN AWAL ===== -->
     <div id="splash-screen" role="status" aria-live="polite">
@@ -184,8 +185,8 @@
                 </div>
                 <div class="guide-panel" id="guide-tips">
                     <div class="guide-step"><div class="guide-num">1</div><div class="guide-text"><b>Pasang di layar utama</b><p>Tekan tombol <b>Pasang aplikasi</b>, atau gunakan menu browser lalu pilih <b>Tambahkan ke layar utama</b>, supaya TartiliKu terbuka seperti aplikasi biasa.</p></div></div>
-                    <div class="guide-step"><div class="guide-num">2</div><div class="guide-text"><b>Belajar tanpa internet</b><p>Tekan ikon <b>unduh</b> di bagian atas menu untuk <b>menyimpan jilid ke perangkat</b>. Jilid yang sudah disimpan bisa dibaca tanpa internet. Merekam bisa dilakukan kapan saja, tetapi mengirim setoran tetap butuh internet.</p></div></div>
-                    <div class="guide-step"><div class="guide-num">3</div><div class="guide-text"><b>Layar penuh dan tema warna</b><p>Tekan ikon <b>layar penuh</b> di sebelah tombol unduh untuk memperbesar tampilan (tidak tersedia di iPhone). Tekan ikon <b>palet warna</b> di bagian atas menu untuk memilih tema yang paling nyaman di mata. Pilihan Anda akan diingat.</p></div></div>
+                    <div class="guide-step"><div class="guide-num">2</div><div class="guide-text"><b>Belajar tanpa internet</b><p>Tekan ikon <b>pengaturan (roda gigi)</b> di bagian atas menu, lalu pilih <b>Simpan untuk Offline</b> untuk <b>menyimpan jilid ke perangkat</b>. Jilid yang sudah disimpan bisa dibaca tanpa internet. Merekam bisa dilakukan kapan saja, tetapi mengirim setoran tetap butuh internet.</p></div></div>
+                    <div class="guide-step"><div class="guide-num">3</div><div class="guide-text"><b>Layar penuh dan tema warna</b><p>Tekan ikon <b>layar penuh</b> di bagian atas menu untuk memperbesar tampilan (tidak tersedia di iPhone). Buka <b>Pengaturan (roda gigi)</b> lalu pilih <b>Tema</b> untuk memilih warna yang paling nyaman di mata. Pilihan Anda akan diingat.</p></div></div>
                     <div class="guide-step"><div class="guide-num">4</div><div class="guide-text"><b>Rekaman yang jernih</b><p>Izinkan akses mikrofon saat diminta, rekam di tempat yang tenang, dan dekatkan mikrofon ke mulut. Guru menilai rekaman yang terakhir Anda kirim.</p></div></div>
                     <div class="guide-step"><div class="guide-num">5</div><div class="guide-text"><b>Tentang penyimpanan rekaman</b><p>Rekaman yang sudah dinilai dihapus otomatis dari server setelah 24 jam. Nilai dan catatan tetap tersimpan di <b>Riwayat Setoran</b>.</p></div></div>
                 </div>
@@ -402,15 +403,32 @@
                 <button class="btn-offline-manager install-app-trigger" style="display:none" onclick="installApp()" title="Pasang aplikasi" aria-label="Pasang aplikasi di perangkat ini">
                     <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"></rect><line x1="12" y1="8" x2="12" y2="14"></line><polyline points="9.5 11.5 12 14 14.5 11.5"></polyline></svg>
                 </button>
-                <button class="btn-offline-manager" onclick="openOfflineManager()" title="Simpan untuk Offline" aria-label="Simpan untuk offline">
-                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                </button>
                 <button class="btn-offline-manager" id="btnFullscreen" onclick="toggleFullscreen()" title="Layar penuh" aria-label="Layar penuh">
                     <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
                 </button>
-                <button class="btn-theme-toggle" onclick="openThemePicker()" title="Pilih Tema" aria-label="Pilih tema warna">
-                    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </button>
+                <div class="settings-wrap">
+                    <button type="button" class="btn-settings" id="btnSettings" onclick="toggleSettingsMenu(event)" title="Pengaturan" aria-label="Pengaturan" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                    <div class="settings-menu" id="settingsMenu" role="menu" aria-label="Pengaturan">
+                        <button type="button" class="settings-item" role="menuitem" onclick="settingsAction('openGuideModal')">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            <span>Panduan</span>
+                        </button>
+                        <button type="button" class="settings-item" role="menuitem" onclick="settingsAction('openAboutModal')">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            <span>Tentang</span>
+                        </button>
+                        <button type="button" class="settings-item" role="menuitem" onclick="settingsAction('openThemePicker')">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg>
+                            <span>Tema</span>
+                        </button>
+                        <button type="button" class="settings-item" role="menuitem" onclick="settingsAction('openOfflineManager')">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Simpan untuk Offline</span>
+                        </button>
+                    </div>
+                </div>
                 <button class="btn-logout" onclick="handleLogout()" title="Keluar Akun" aria-label="Keluar akun">
                     <svg viewBox="0 0 24 24"><path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 </button>
@@ -491,11 +509,6 @@
                     </div>
                     <button class="btn-open-menu" onclick="directOpen('Menu')" style="background: var(--accent-gradient); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: var(--transition); height: 32px; width: 80px;">Buka</button>
                 </div>
-            </div>
-
-            <div class="info-links-row">
-                <button type="button" class="info-link-btn" onclick="openGuideModal()"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Panduan</span></button>
-                <button type="button" class="info-link-btn" onclick="openAboutModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Tentang</span></button>
             </div>
 
             <div class="social-media-row" aria-label="Media sosial Kurniapedia">
@@ -663,6 +676,8 @@
     <script src="js/18-murottal.js"></script>
     <script src="js/19-update-notice.js"></script>
     <script src="js/20-wake-lock.js"></script>
+    <script src="js/21-custom-select.js"></script>
+    <script src="js/22-settings-menu.js"></script>
 
     <!-- Fitur tambahan (memakai fungsi dari berkas di atas, jadi harus dimuat sesudahnya) -->
     <script src="js/belajar.js"></script>

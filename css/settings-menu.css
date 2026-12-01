@@ -1,0 +1,71 @@
+/* =====================================================================
+   TartiliKu - Menu Pengaturan & Dialog Konfirmasi
+   Berkas : css/settings-menu.css  (dimuat setelah dropdown.css)
+   Tugas  : Tombol roda gigi di sebelah kiri tombol keluar, menu pengaturan
+            (Panduan, Tentang, Tema, Simpan untuk Offline), dan dialog konfirmasi
+            keluar akun. Warna memakai variabel --dd-* (lihat dropdown.css).
+   ===================================================================== */
+
+/* ---------- Tombol roda gigi ---------- */
+.settings-wrap { position: relative; flex-shrink: 0; }
+.btn-settings {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04); transition: var(--transition);
+}
+.btn-settings:hover, .btn-settings[aria-expanded="true"] { transform: scale(1.08); background: var(--input-bg); border-color: var(--accent-solid); }
+.btn-settings svg { width: 16px; height: 16px; fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s ease, stroke .2s ease; }
+body.is-dark .btn-settings svg { stroke: var(--accent-solid); }
+.btn-settings[aria-expanded="true"] svg { transform: rotate(60deg); }
+
+/* ---------- Menu pengaturan ---------- */
+.settings-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 9000; min-width: 232px; padding: 6px;
+    background: var(--dd-list); color: var(--dd-text); border: 1px solid var(--dd-border); border-radius: 16px;
+    box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(var(--accent-rgb), 0.1);
+    opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top right;
+    transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
+}
+.settings-menu.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.settings-item {
+    width: 100%; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px;
+    border: 0; border-radius: 11px; background: transparent; color: var(--dd-text);
+    font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.settings-item svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--dd-arrow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.settings-item:hover, .settings-item:focus-visible { background: var(--dd-hover); outline: none; }
+.settings-item small { display: block; font-size: 11px; font-weight: 500; color: var(--dd-muted); }
+
+/* ---------- Dialog konfirmasi ---------- */
+.confirm-overlay {
+    position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(0, 0, 0, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s linear .18s;
+}
+.confirm-overlay.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.confirm-box {
+    width: 100%; max-width: 340px; padding: 24px 20px 18px; text-align: center; box-sizing: border-box;
+    background: var(--dd-list); color: var(--dd-text); border: 1px solid var(--dd-border); border-radius: 22px;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.6); transform: translateY(10px) scale(.97); transition: transform .2s ease;
+}
+.confirm-overlay.open .confirm-box { transform: none; }
+.confirm-icon {
+    width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(220, 38, 38, 0.14); border: 1px solid rgba(220, 38, 38, 0.35);
+}
+.confirm-icon svg { width: 24px; height: 24px; fill: none; stroke: #dc2626; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body.is-dark .confirm-icon svg { stroke: #f87171; }
+.confirm-title { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: var(--dd-text); }
+.confirm-msg { margin: 0 0 18px; font-size: 13.5px; line-height: 1.5; color: var(--dd-muted); }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-actions button {
+    flex: 1; min-height: 46px; border-radius: 13px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+    transition: transform .12s ease, filter .15s ease;
+}
+.confirm-actions button:active { transform: scale(.97); }
+.confirm-cancel { background: var(--dd-bg); color: var(--dd-text); border: 1px solid var(--dd-border); }
+.confirm-ok { background: #dc2626; color: #ffffff; border: 1px solid #dc2626; }
+.confirm-ok:hover { filter: brightness(1.08); }
+.confirm-actions button:focus-visible { outline: 3px solid rgba(var(--accent-rgb), 0.5); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .settings-menu, .confirm-overlay, .confirm-box, .btn-settings svg { transition: none; } }

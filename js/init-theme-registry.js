@@ -11,8 +11,8 @@
 // dark  : true untuk tema gelap (body otomatis diberi class 'is-dark')
 // bar   : warna status bar HP (sama dengan warna latar tema)
 // sw    : 3 warna contoh untuk kartu pilihan tema [aksen 1, aksen 2, latar]
-// Tema bawaan (untuk pengguna yang belum pernah memilih): Futuristik
-window.TARTILI_DEFAULT_THEME = 'future-theme';
+// Tema bawaan (untuk pengguna yang belum pernah memilih): Ceria Anak
+window.TARTILI_DEFAULT_THEME = 'kids-theme';
 window.TARTILI_THEMES = [
     { id: 'future-theme',    name: 'Futuristik',  desc: 'Neon cyan & magenta', dark: true,  bar: '#04050d', sw: ['#00e5ff', '#ff2bd6', '#04050d'] },
     { id: 'bluenight-theme', name: 'Blue Night',  desc: 'Biru malam elegan',   dark: true,  bar: '#070d1f', sw: ['#60a5fa', '#6366f1', '#070d1f'] },

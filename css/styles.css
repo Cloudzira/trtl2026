@@ -1696,6 +1696,21 @@ body {
     transform: scale(1.0);
 }
 
+/* HP / layar sentuh: sampul tidak membesar saat disentuh. Di layar sentuh :hover
+   "menempel" setelah ketukan sehingga sampul tampak membesar dan naik; efek itu
+   hanya dipakai di perangkat dengan mouse. */
+@media (hover: none), (pointer: coarse) {
+    .btn-cover:hover,
+    .btn-cover:active,
+    .btn-cover.keyboard-focused {
+        transform: scale(0.96);
+    }
+    .btn-cover:hover img,
+    .btn-cover:active img {
+        transform: none;
+    }
+}
+
 .btn-theme-toggle,
 .btn-bookmark,
 .btn-riwayat,

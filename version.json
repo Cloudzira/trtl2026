@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.01.2",
+  "version": "2026.12.01.5",
   "audioVersion": {
     "1": 0,
     "2": 0,
@@ -10,10 +10,10 @@
     "7": 0
   },
   "date": "1 Desember 2026",
-  "title": "Layar Menyala & Dropdown Baru",
+  "title": "Tampilan Menu Lebih Rapi",
   "notes": [
-    "Layar tidak lagi mati sendiri selama aplikasi terbuka",
-    "Semua dropdown kini mengikuti tema dengan warna teks yang lebih jelas",
-    "Suara yang diperbarui admin otomatis dipakai saat diputar"
+    "Tombol Panduan dan Tentang di bawah menu dipindah ke Pengaturan (roda gigi)",
+    "Sampul jilid tidak lagi membesar saat disentuh di HP",
+    "Menu pengaturan, konfirmasi keluar, dan tema Ceria Anak sebagai bawaan"
   ]
 }
